@@ -513,7 +513,7 @@ const TaskProperties = memo(function TaskProperties({
 
   return (
     <Stack h={sharedHeight} gap={0}>
-      <ScrollArea flex={1} style={{ overflow: 'visible' }}>
+      <ScrollArea mih={1} flex={1} style={{ overflow: 'visible' }}>
         <Flex
           align={isModal || withoutCheck ? undefined : 'center'}
           direction={isModal || withoutCheck ? 'column' : 'row'}
