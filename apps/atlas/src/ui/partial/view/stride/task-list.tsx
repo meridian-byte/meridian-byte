@@ -505,7 +505,7 @@ export default function TaskList() {
 
           {isLoadingTasks || !hasActiveTasks ? (
             <div>
-              {/* <PartialEmpty loading={isLoadingTasks} label="No tasks found" /> */}
+              <PartialEmpty loading={isLoadingTasks} label="No tasks found" />
               <AddTask />
             </div>
           ) : (
