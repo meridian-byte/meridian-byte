@@ -1,4 +1,4 @@
-import { HourSystem } from '@repo/types';
+import { Frequency, HourSystem } from '@repo/types';
 import { FormatOptions, Timer } from '@repo/types';
 
 /**
@@ -525,4 +525,66 @@ export const getNextMonth = (from: Date | string = new Date()): Date => {
   date.setMonth(date.getMonth() + 1);
   date.setHours(0, 0, 0, 0);
   return date;
+};
+
+export interface NextDueDateInput {
+  dueDate: Date | string | null | undefined;
+  frequency: Frequency;
+  interval: number;
+  endDate?: Date | string | null;
+}
+
+export const getNextDueDate = ({
+  dueDate,
+  frequency,
+  interval,
+  endDate,
+}: NextDueDateInput): Date | null => {
+  const safeInterval = Math.max(1, interval || 1);
+  const baseDate = dueDate ? new Date(dueDate) : new Date();
+
+  if (Number.isNaN(baseDate.getTime())) {
+    return null;
+  }
+
+  const next = new Date(baseDate.getTime());
+
+  switch (frequency) {
+    case 'DAILY':
+      next.setUTCDate(next.getUTCDate() + safeInterval);
+      break;
+    case 'WEEKLY':
+      next.setUTCDate(next.getUTCDate() + safeInterval * 7);
+      break;
+    case 'MONTHLY': {
+      const targetMonth = next.getUTCMonth() + safeInterval;
+      const originalDay = next.getUTCDate();
+      next.setUTCMonth(targetMonth, 1);
+      const daysInTargetMonth = new Date(
+        Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      next.setUTCDate(Math.min(originalDay, daysInTargetMonth));
+      break;
+    }
+    case 'ANNUALLY': {
+      const targetYear = next.getUTCFullYear() + safeInterval;
+      const originalMonth = next.getUTCMonth();
+      const originalDay = next.getUTCDate();
+      next.setUTCFullYear(targetYear, originalMonth, 1);
+      const daysInTargetMonth = new Date(
+        Date.UTC(next.getUTCFullYear(), originalMonth + 1, 0),
+      ).getUTCDate();
+      next.setUTCDate(Math.min(originalDay, daysInTargetMonth));
+      break;
+    }
+  }
+
+  if (endDate) {
+    const parsedEnd = new Date(endDate);
+    if (!Number.isNaN(parsedEnd.getTime()) && next.getTime() > parsedEnd.getTime()) {
+      return null;
+    }
+  }
+
+  return next;
 };

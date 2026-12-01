@@ -378,7 +378,7 @@ export default function TaskList() {
 
   const subViewValue = useStoreView((s) => s.view?.subView);
   const { showModalViewTaskCrud } = useViewModal();
-  const { taskUpdate } = useTaskActions(); // or your task update action
+  const { taskUpdate, taskComplete } = useTaskActions(); // or your task update action
 
   const taskListId = useMemo(
     () => (subViewValue ? extractUuidFromParam(subViewValue) : ''),
@@ -459,9 +459,13 @@ export default function TaskList() {
 
   const handleToggleComplete = useCallback(
     (targetTask: TaskGet, nextComplete: boolean) => {
-      taskUpdate({ ...targetTask, complete: nextComplete });
+      if (nextComplete) {
+        taskComplete(targetTask);
+      } else {
+        taskUpdate({ ...targetTask, complete: nextComplete });
+      }
     },
-    [taskUpdate],
+    [taskComplete, taskUpdate],
   );
 
   const handleSelectTask = useCallback(
