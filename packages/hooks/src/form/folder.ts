@@ -29,7 +29,7 @@ export const useFormFolder = (params?: {
       name: params?.defaultValues?.name || '',
     },
     {
-      name: hasLength({ min: 2, max: 24 }, 'Between 2 and 24 characters required'),
+      name: hasLength({ min: 2, max: 128 }, 'Between 2 and 128 characters required'),
     },
     {
       resetOnSuccess: true,

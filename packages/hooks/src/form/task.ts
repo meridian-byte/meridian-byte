@@ -51,7 +51,7 @@ export const useFormTask = (params?: {
       taskListId: inboxView ? null : params?.defaultValues?.taskListId || taskListId || null,
     },
     {
-      title: hasLength({ min: 2, max: 512 }, true),
+      title: hasLength({ min: 2, max: 255 }, true),
       description: hasLength({ max: 20480 }, true),
     },
     {
