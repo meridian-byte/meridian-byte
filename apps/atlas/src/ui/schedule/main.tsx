@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { useStoreCalendar, useStoreEvent, useStoreView } from '@repo/store';
+import { useStoreCalendar, useStoreEvent, useStoreRecurringRule, useStoreView } from '@repo/store';
 import { useSubView } from '@repo/store';
 import { Schedule, ScheduleEventData, ScheduleViewLevel } from '@mantine/schedule';
 import { generateUUID } from '@repo/utils';
@@ -17,6 +17,7 @@ import {
 } from '@mantine/core';
 import EventDetails from './event-details';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import { EventGet, SyncStatus } from '@repo/types';
 import { useEventCrud } from '@atlas/hooks/schedule';
 import { IconPlus } from '@tabler/icons-react';
@@ -42,6 +43,7 @@ export default function Main() {
   const events = useStoreEvent((s) => s.events);
   const setEvents = useStoreEvent((s) => s.setEvents);
   const calendars = useStoreCalendar((s) => s.calendars);
+  const recurringRules = useStoreRecurringRule((s) => s.recurringRules);
 
   const eventCrud = useEventCrud();
   const [date, setDate] = useState<string>(() => new Date().toISOString());
@@ -54,20 +56,58 @@ export default function Main() {
     return map;
   }, [calendars]);
 
+  const visibleRange = useMemo(() => {
+    const anchor = dayjs(date);
+    switch (subViewValue) {
+      case 'day':
+        return {
+          start: anchor.startOf('day').subtract(7, 'day').toDate(),
+          end: anchor.endOf('day').add(7, 'day').toDate(),
+        };
+      case 'week':
+        return {
+          start: anchor.startOf('week').subtract(14, 'day').toDate(),
+          end: anchor.endOf('week').add(14, 'day').toDate(),
+        };
+      case 'year':
+        return {
+          start: anchor.startOf('year').subtract(1, 'month').toDate(),
+          end: anchor.endOf('year').add(1, 'month').toDate(),
+        };
+      case 'month':
+      default:
+        return {
+          start: anchor.startOf('month').subtract(14, 'day').toDate(),
+          end: anchor.endOf('month').add(14, 'day').toDate(),
+        };
+    }
+  }, [date, subViewValue]);
+
   const eventItems = useMemo<ScheduleEventData[]>(() => {
-    const list = events ?? EMPTY_EVENTS;
-    return list.map((event) => ({
-      id: event.id,
-      title: event.title,
-      start: new Date(event.start).toISOString(),
-      end: new Date(event.end).toISOString(),
-      color: event.calendarId ? calendarMap.get(event.calendarId)?.color || 'pri' : 'pri',
-      allDay: event.allDay,
-      description: event.description ?? undefined,
-      location: event.location ?? undefined,
-      calendarId: event.calendarId ?? undefined,
-    }));
-  }, [events, calendarMap]);
+    const projected = expandRecurringEvents({
+      events: events ?? EMPTY_EVENTS,
+      recurringRules: recurringRules ?? [],
+      rangeStart: visibleRange.start,
+      rangeEnd: visibleRange.end,
+    });
+
+    return projected.map(
+      ({ event, occurrenceStart, occurrenceEnd, isOccurrence, sourceEventId }) => ({
+        id: isOccurrence ? `${event.id}__${occurrenceStart.toISOString()}` : event.id,
+        title: event.title,
+        start: occurrenceStart.toISOString(),
+        end: occurrenceEnd.toISOString(),
+        color: event.calendarId ? calendarMap.get(event.calendarId)?.color || 'pri' : 'pri',
+        allDay: event.allDay,
+        description: event.description ?? undefined,
+        location: event.location ?? undefined,
+        calendarId: event.calendarId ?? undefined,
+        // Optional metadata for your hover/click/drag handlers:
+        sourceEventId,
+        isOccurrence,
+      }),
+    ) as ScheduleEventData[];
+  }, [events, recurringRules, calendarMap, visibleRange]);
 
   const handleViewChange = useCallback(
     (v: string) => {
@@ -93,24 +133,47 @@ export default function Main() {
       const currentEvents = useStoreEvent.getState().events;
       if (!currentEvents || !currentEvents.length) return;
 
-      const startIso = new Date(newStart).toISOString();
-      const endIso = new Date(newEnd).toISOString();
-      const updatedAtStr = new Date().toDateString();
+      // 1. Resolve synthetic ID back to the source event UUID
+      const targetId = getSourceEventId(eventId);
+      if (!targetId) return;
+
+      const sourceEvent = currentEvents.find((ev) => String(ev.id) === targetId);
+      if (!sourceEvent) return;
+
+      const renderedItem = eventItems.find((item) => String(item.id) === String(eventId));
+      const oldStartMs = renderedItem
+        ? new Date(renderedItem.start).getTime()
+        : new Date(sourceEvent.start).getTime();
+
+      const nextStartMs = new Date(newStart).getTime();
+      const nextEndMs = new Date(newEnd).getTime();
+
+      const deltaStartMs = nextStartMs - oldStartMs;
+      const nextDurationMs = Math.max(0, nextEndMs - nextStartMs);
+
+      const updatedStartIso = new Date(
+        new Date(sourceEvent.start).getTime() + deltaStartMs,
+      ).toISOString();
+      const updatedEndIso = new Date(
+        new Date(sourceEvent.start).getTime() + deltaStartMs + nextDurationMs,
+      ).toISOString();
+      const updatedAtStr = new Date().toISOString();
 
       setEvents(
         currentEvents.map((event) => {
-          if (event.id !== eventId) return event;
+          // 2. Match against targetId (the source event UUID)
+          if (String(event.id) !== targetId) return event;
           return {
             ...event,
-            start: startIso as any,
-            end: endIso as any,
+            start: updatedStartIso as any,
+            end: updatedEndIso as any,
             syncStatus: SyncStatus.PENDING,
             updatedAt: updatedAtStr as any,
           };
         }),
       );
     },
-    [setEvents],
+    [eventItems, setEvents],
   );
 
   const dayViewProps = useMemo(
@@ -311,3 +374,116 @@ export default function Main() {
     </>
   );
 }
+
+dayjs.extend(utc);
+
+export interface ExpandRecurringEventsParams {
+  events: any[];
+  recurringRules: any[];
+  rangeStart: Date | string;
+  rangeEnd: Date | string;
+  maxOccurrencesPerEvent?: number;
+}
+
+function addByRule(date: dayjs.Dayjs, frequency: string, interval: number): dayjs.Dayjs {
+  const step = Math.max(1, interval || 1);
+  switch (frequency) {
+    case 'DAILY':
+      return date.add(step, 'day');
+    case 'WEEKLY':
+      return date.add(step, 'week');
+    case 'MONTHLY':
+      return date.add(step, 'month');
+    case 'ANNUALLY':
+      return date.add(step, 'year');
+    default:
+      return date.add(step, 'day');
+  }
+}
+
+export function expandRecurringEvents({
+  events,
+  recurringRules,
+  rangeStart,
+  rangeEnd,
+  maxOccurrencesPerEvent = 500,
+}: ExpandRecurringEventsParams) {
+  const ruleMap = new Map<string, any>();
+  for (const rule of recurringRules ?? []) {
+    ruleMap.set(rule.id, rule);
+  }
+
+  const windowStart = dayjs(rangeStart).startOf('day');
+  const windowEnd = dayjs(rangeEnd).endOf('day');
+  const expanded: Array<{
+    event: any;
+    occurrenceStart: Date;
+    occurrenceEnd: Date;
+    isOccurrence: boolean;
+    sourceEventId: string;
+  }> = [];
+
+  for (const event of events ?? []) {
+    if (event.syncStatus === SyncStatus.DELETED) continue;
+
+    const baseStart = dayjs(event.start);
+    const baseEnd = dayjs(event.end);
+    const durationMs = Math.max(0, baseEnd.valueOf() - baseStart.valueOf());
+
+    const rule = event.recurringRuleId ? ruleMap.get(event.recurringRuleId) : null;
+
+    if (!rule) {
+      if (!baseEnd.isBefore(windowStart) && !baseStart.isAfter(windowEnd)) {
+        expanded.push({
+          event,
+          occurrenceStart: baseStart.toDate(),
+          occurrenceEnd: baseEnd.toDate(),
+          isOccurrence: false,
+          sourceEventId: event.id,
+        });
+      }
+      continue;
+    }
+
+    const ruleEnd = rule.endDate ? dayjs(rule.endDate).endOf('day') : null;
+    let currentStart = baseStart;
+    let count = 0;
+
+    while (count < maxOccurrencesPerEvent) {
+      if (ruleEnd && currentStart.isAfter(ruleEnd)) break;
+      if (currentStart.isAfter(windowEnd)) break;
+
+      const currentEnd = dayjs(currentStart.valueOf() + durationMs);
+      const overlapsWindow = !currentEnd.isBefore(windowStart) && !currentStart.isAfter(windowEnd);
+
+      if (overlapsWindow) {
+        expanded.push({
+          event,
+          occurrenceStart: currentStart.toDate(),
+          occurrenceEnd: currentEnd.toDate(),
+          isOccurrence: !currentStart.isSame(baseStart),
+          sourceEventId: event.id,
+        });
+      }
+
+      currentStart = addByRule(currentStart, rule.frequency, rule.interval);
+      count += 1;
+    }
+  }
+
+  return expanded;
+}
+
+const getSourceEventId = (
+  eventOrId: string | number | { id?: string | number; sourceEventId?: string } | null | undefined,
+): string | null => {
+  if (!eventOrId) return null;
+
+  if (typeof eventOrId === 'object') {
+    if (eventOrId.sourceEventId) return String(eventOrId.sourceEventId);
+    if (eventOrId.id !== undefined) return String(eventOrId.id).split('__')[0];
+    return null;
+  }
+
+  return String(eventOrId).split('__')[0];
+};

@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { ScheduleEventData } from '@mantine/schedule';
 import { EventFormData, EventGet } from '@repo/types';
+import { useStoreEvent } from '@repo/store';
 
 export const useEventCrud = () => {
+  const events = useStoreEvent((s) => s.events);
   const [formOpened, setFormOpened] = useState(false);
   const [selectedEventData, setSelectedEventData] = useState<EventFormData | null>(null);
   const mobileSelectedDate = useRef<string>(dayjs().format('YYYY-MM-DD'));
@@ -49,16 +51,22 @@ export const useEventCrud = () => {
   };
 
   const handleEventClick = (event: ScheduleEventData) => {
+    const sourceId = getSourceEventId(event);
+    const sourceEvent = sourceId ? events?.find((ev) => String(ev.id) === sourceId) : undefined;
+
+    const target = sourceEvent ?? event;
+
     setSelectedEventData({
-      id: String(event.id),
-      title: event.title,
-      start: new Date(event.start),
-      end: new Date(event.end),
+      id: String(target.id),
+      title: target.title,
+      start: new Date(target.start),
+      end: new Date(target.end),
       color: event.color,
-      allDay: (event as Record<string, any>).allDay ?? false,
-      description: (event as Record<string, any>).description,
-      location: (event as Record<string, any>).location,
-      calendarId: (event as Record<string, any>).calendarId,
+      allDay: (target as Record<string, any>).allDay ?? false,
+      description: (target as Record<string, any>).description ?? undefined,
+      location: (target as Record<string, any>).location ?? undefined,
+      calendarId: (target as Record<string, any>).calendarId ?? undefined,
+      recurringRuleId: (target as Record<string, any>).recurringRuleId ?? undefined,
     });
     setFormOpened(true);
   };
@@ -109,4 +117,18 @@ export const useEventCrud = () => {
     handleCreateMobileEvent,
     handleCreateEvent,
   };
+};
+
+export const getSourceEventId = (
+  eventOrId: string | number | { id?: string | number; sourceEventId?: string } | null | undefined,
+): string | null => {
+  if (!eventOrId) return null;
+
+  if (typeof eventOrId === 'object') {
+    if (eventOrId.sourceEventId) return String(eventOrId.sourceEventId);
+    if (eventOrId.id !== undefined) return String(eventOrId.id).split('__')[0];
+    return null;
+  }
+
+  return String(eventOrId).split('__')[0];
 };
