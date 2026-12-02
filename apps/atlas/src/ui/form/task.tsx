@@ -219,10 +219,13 @@ const SectionReminder = memo(function SectionReminder({
       return;
     }
 
-    if (new Date(reminder.remindAt).toISOString() !== reminderState) {
+    const currentReminderDate = dayjs(reminder.remindAt);
+    const nextReminderDate = dayjs(reminderState);
+
+    if (!currentReminderDate.isSame(nextReminderDate)) {
       reminderUpdate({
         ...reminder,
-        remindAt: reminderState as any,
+        remindAt: nextReminderDate.toISOString() as any,
       });
     }
   }, [
@@ -246,6 +249,10 @@ const SectionReminder = memo(function SectionReminder({
     },
     [currentDueDate, reminderState],
   );
+
+  const handleReminderDateChange = useCallback((value: string | null) => {
+    setReminderState(value ? dayjs(value).toISOString() : null);
+  }, []);
 
   const maxDate = useMemo(
     () => (currentDueDate ? dayjs(currentDueDate).endOf('day').toDate() : undefined),
@@ -277,7 +284,7 @@ const SectionReminder = memo(function SectionReminder({
         clearable
         leftSection={<IconClock size={ICON_SIZE - 4} stroke={ICON_STROKE_WIDTH} />}
         value={reminderState}
-        onChange={setReminderState}
+        onChange={handleReminderDateChange}
         maxDate={maxDate}
         timePickerProps={{
           withDropdown: true,
