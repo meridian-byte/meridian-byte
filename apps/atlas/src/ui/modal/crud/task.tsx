@@ -21,7 +21,7 @@ export default function Task({ children }: { children: React.ReactNode }) {
         size={'xl'}
         padding={0}
       >
-        <FormTask defaultValues={taskObject} options={{ modal: true }} />
+        <FormTask defaultValues={taskObject} />
       </Modal>
 
       <Modal
