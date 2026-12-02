@@ -129,9 +129,14 @@ const InputCalendar = memo(function InputCalendar({
     <Select
       label="Calendar"
       placeholder="Select calendar"
+      size={isDesktop ? 'xs' : 'sm'}
+      clearable
+      clearSectionMode="clear"
+      searchable
+      nothingFoundMessage="Nothing found..."
+      maxDropdownHeight={160}
       disabled={!calendars}
       loading={calendars === undefined}
-      size={isDesktop ? 'xs' : 'sm'}
       {...form.getInputProps('calendarId')}
       data={options}
     />
@@ -449,21 +454,15 @@ const TaskTab = memo(function TaskTab({
   );
 });
 
-export default function Event({ modal, initialData, onClose }: EventFormProps) {
+export default function Event({ initialData, onClose }: EventFormProps) {
   const { ready, isDesktop } = useBreakpointFlags();
-  const [checked, setChecked] = useState(true);
-
-  const { closeModalView } = useViewModal();
-  const { handleToggleChildAside } = useAppshellChild();
 
   const targetEvent = useStoreEvent((s) => s.events?.find((e) => e.id === initialData?.id));
   const calendars = useStoreCalendar((s) => s.calendars);
   const { eventDelete } = useEventActions();
 
   const { form, submitted, handleSubmit } = useFormEvent({
-    modal,
     defaultValues: targetEvent,
-    options: { closeWhenDone: checked },
   });
 
   // Sync only when selected event/slot ID changes
@@ -484,10 +483,10 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
   const presets = useMemo(() => buildDatePresets(), []);
 
   const handleDelete = useCallback(() => {
-    if (!initialData?.id || !targetEvent) return;
+    if (!targetEvent) return;
     eventDelete(targetEvent);
     onClose?.();
-  }, [initialData?.id, targetEvent, eventDelete, onClose]);
+  }, [targetEvent, eventDelete, onClose]);
 
   const handleAllDayToggle = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -568,46 +567,26 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
     [form],
   );
 
-  const handleCloseAction = useCallback(() => {
-    if (modal) {
-      onClose?.();
-    } else if (!initialData) {
-      handleToggleChildAside();
-    } else {
-      closeModalView();
-    }
-  }, [modal, onClose, initialData, handleToggleChildAside, closeModalView]);
-
-  const handleFormSubmit = useMemo(
-    () =>
-      form.onSubmit(() => {
-        handleSubmit();
-        onClose?.();
-      }),
-    [form, handleSubmit, onClose],
-  );
+  const handleFormSubmit = form.onSubmit(() => {
+    handleSubmit();
+    onClose?.();
+  });
 
   if (!ready) {
     return null;
   }
 
   const sharedPadding = 'md';
-  const sharedHeight = modal ? 400 : undefined;
+  const sharedHeight = isDesktop ? 400 : undefined;
   const valueFormat = `DD MMM YYYY${form.values.allDay ? '' : ' HH:mm A'}`;
-  const DateFieldComponent = form.values.allDay ? DateInput : DateTimePicker;
 
-  const leftcolumn = (
+  const leftColumn = (
     <ScrollAreaAutosize mah={sharedHeight}>
       <Stack
         gap={0}
         p={sharedPadding}
-        py={modal ? undefined : 0}
-        mih={!modal ? undefined : sharedHeight}
-        bg={
-          !modal
-            ? undefined
-            : 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))'
-        }
+        mih={sharedHeight}
+        bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
       >
         <TextInput
           required
@@ -632,17 +611,14 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
           size="sm"
         />
 
-        {modal && (
-          <Divider
-            mt="xs"
-            mb={5}
-            color="light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-6))"
-          />
-        )}
+        <Divider
+          mt="xs"
+          mb={5}
+          color="light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-6))"
+        />
 
         <TextInput
           aria-label="Location"
-          label={!modal ? 'Location' : undefined}
           placeholder="Location"
           variant="unstyled"
           leftSection={<IconMapPin size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
@@ -654,10 +630,10 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
   );
 
   const rightColumn = (
-    <Stack h={modal ? sharedHeight : undefined} gap={0}>
-      <ScrollArea flex={1}>
-        <Stack pt={modal ? undefined : 0} p={sharedPadding} py={modal ? undefined : 0} gap={0}>
-          {modal && <InputCalendar form={form} calendars={calendars} isDesktop={isDesktop} />}
+    <Stack h={sharedHeight} gap={0}>
+      <ScrollArea flex={isDesktop ? 1 : undefined}>
+        <Stack p={sharedPadding} gap={0}>
+          <InputCalendar form={form} calendars={calendars} isDesktop={isDesktop} />
 
           <Divider my={16} />
 
@@ -727,7 +703,7 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
             />
           </Box>
 
-          {modal && initialData?.id && (
+          {initialData?.id && (
             <>
               <Divider my={16} />
               <SectionReminder
@@ -743,85 +719,47 @@ export default function Event({ modal, initialData, onClose }: EventFormProps) {
         </Stack>
       </ScrollArea>
 
-      <Box px={modal ? undefined : sharedPadding}>
-        <Divider my={modal ? undefined : sharedPadding} />
-      </Box>
+      <Divider />
 
-      {modal && (
-        <Group justify="end" gap="xs" p={sharedPadding}>
-          <Group gap="xs">
-            <Button
-              disabled={submitted}
-              variant="default"
-              size={isDesktop ? 'xs' : undefined}
-              onClick={handleCloseAction}
-            >
-              Close
+      <Group justify="end" gap="xs" p={sharedPadding}>
+        <Group gap="xs">
+          <Button
+            disabled={submitted}
+            variant="default"
+            size={isDesktop ? 'xs' : undefined}
+            onClick={onClose}
+          >
+            Close
+          </Button>
+
+          {!initialData?.id && (
+            <Button type="submit" size={isDesktop ? 'xs' : undefined} loading={submitted}>
+              {submitted ? 'Adding' : 'Add'}
             </Button>
+          )}
 
-            {!initialData?.id && (
-              <Button type="submit" size={isDesktop ? 'xs' : undefined} loading={submitted}>
-                {submitted ? 'Adding' : 'Add'}
-              </Button>
-            )}
-
-            {initialData?.id && (
-              <Tooltip label="Delete event">
-                <ActionIcon
-                  size={ICON_WRAPPER_SIZE * (isDesktop ? 1 : 1.25)}
-                  color="red"
-                  variant="light"
-                  onClick={handleDelete}
-                >
-                  <IconTrash size={ICON_SIZE * (isDesktop ? 1 : 1.25)} stroke={ICON_STROKE_WIDTH} />
-                </ActionIcon>
-              </Tooltip>
-            )}
-          </Group>
+          {initialData?.id && (
+            <Tooltip label="Delete event">
+              <ActionIcon
+                size={ICON_WRAPPER_SIZE * (isDesktop ? 1 : 1.25)}
+                color="red"
+                variant="light"
+                onClick={handleDelete}
+              >
+                <IconTrash size={ICON_SIZE * (isDesktop ? 1 : 1.25)} stroke={ICON_STROKE_WIDTH} />
+              </ActionIcon>
+            </Tooltip>
+          )}
         </Group>
-      )}
+      </Group>
     </Stack>
   );
-
-  if (modal && !isDesktop) {
-    return <TaskTab content={leftcolumn} properties={rightColumn} />;
-  }
 
   return (
     <Box component="form" onSubmit={handleFormSubmit} noValidate>
       <Grid gap={0}>
-        <GridCol span={{ base: 12, md: modal ? 8 : 12 }}>{leftcolumn}</GridCol>
-
-        <GridCol span={{ base: 12, md: modal ? 4 : 12 }}>{rightColumn}</GridCol>
-
-        {!modal && (
-          <GridCol span={{ base: 12 }} px={sharedPadding}>
-            <Stack>
-              <Checkbox
-                label="Close when done"
-                checked={checked}
-                onChange={(event) => setChecked(event.currentTarget.checked)}
-              />
-
-              <Group>
-                <Button
-                  disabled={submitted}
-                  variant="default"
-                  size="xs"
-                  onClick={handleToggleChildAside}
-                >
-                  Close
-                </Button>
-
-                {!initialData?.id && (
-                  <Button type="submit" size="xs" loading={submitted}>
-                    {submitted ? 'Adding' : 'Add'}
-                  </Button>
-                )}
-              </Group>
-            </Stack>
-          </GridCol>
-        )}
+        <GridCol span={{ base: 12, md: 8 }}>{leftColumn}</GridCol>
+        <GridCol span={{ base: 12, md: 4 }}>{rightColumn}</GridCol>
       </Grid>
     </Box>
   );

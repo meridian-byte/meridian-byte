@@ -25,6 +25,7 @@ import {
   GridCol,
   Group,
   Loader,
+  ScrollArea,
   Stack,
   Text,
   ThemeIcon,
@@ -215,7 +216,7 @@ const TaskCard = memo(function TaskCard({
       items.push({
         key: 'list',
         node: (
-          <Group gap={5}>
+          <Group gap={5} wrap="nowrap">
             <Box c={taskList.color ? `${taskList.color}.6` : undefined}>
               <IconCategory size={ICON_SIZE - 6} stroke={2} />
             </Box>
@@ -229,7 +230,7 @@ const TaskCard = memo(function TaskCard({
       items.push({
         key: 'due',
         node: (
-          <Group gap={5}>
+          <Group gap={5} wrap="nowrap">
             <Box c={dueDateMeta.color}>
               <IconCalendarEvent size={ICON_SIZE - 6} stroke={2} />
             </Box>
@@ -243,7 +244,7 @@ const TaskCard = memo(function TaskCard({
       items.push({
         key: 'reminder',
         node: (
-          <Group gap={5}>
+          <Group gap={5} wrap="nowrap">
             <IconBell size={ICON_SIZE - 6} stroke={2} />
             <Text inherit>{reminderFormatted}</Text>
           </Group>
@@ -255,7 +256,7 @@ const TaskCard = memo(function TaskCard({
       items.push({
         key: 'recurring',
         node: (
-          <Group gap={5}>
+          <Group gap={5} wrap="nowrap">
             <IconRepeat size={ICON_SIZE - 6} stroke={2} />
             <Text inherit>{recurringLabel}</Text>
           </Group>
@@ -267,7 +268,7 @@ const TaskCard = memo(function TaskCard({
       items.push({
         key: 'priority',
         node: (
-          <Group gap={5}>
+          <Group gap={5} wrap="nowrap">
             <Box c={`${priorityDetails.color}.6`}>
               <IconFlag size={ICON_SIZE - 6} stroke={2} />
             </Box>
@@ -308,22 +309,35 @@ const TaskCard = memo(function TaskCard({
 
           <GridCol span={{ base: 10.5, xs: 11.5 }}>
             <Box py="md" pl="md" onClick={handleRowClick}>
-              <Stack gap={5}>
-                <Text inherit fw={500} c={addMode ? 'pri' : undefined}>
-                  {addMode ? 'Add task' : task?.title}
-                </Text>
+              <ScrollArea scrollbars={'x'} maw={'100%'} pb={{ base: 5, md: 0 }} type="scroll">
+                <Stack gap={5} w="max-content" miw="100%">
+                  <Text
+                    inherit
+                    fw={500}
+                    c={addMode ? 'pri' : undefined}
+                    style={{
+                      position: 'sticky',
+                      left: 0,
+                      zIndex: 1,
+                      // backgroundColor: 'var(--mantine-color-body)',
+                      width: 'fit-content',
+                    }}
+                  >
+                    {addMode ? 'Add task' : task?.title}
+                  </Text>
 
-                {!addMode && metaItems.length > 0 && (
-                  <Group gap="xs" fz="xs" c="dimmed">
-                    {metaItems.map((item, idx) => (
-                      <Fragment key={item.key}>
-                        {idx > 0 && <IconCircleFilled size={4} />}
-                        {item.node}
-                      </Fragment>
-                    ))}
-                  </Group>
-                )}
-              </Stack>
+                  {!addMode && metaItems.length > 0 && (
+                    <Group gap="xs" fz="xs" c="dimmed" wrap="nowrap" miw="max-content">
+                      {metaItems.map((item, idx) => (
+                        <Fragment key={item.key}>
+                          {idx > 0 && <IconCircleFilled size={4} />}
+                          {item.node}
+                        </Fragment>
+                      ))}
+                    </Group>
+                  )}
+                </Stack>
+              </ScrollArea>
             </Box>
           </GridCol>
         </Grid>
@@ -582,16 +596,12 @@ export function AddTask({ options }: { options?: { adding?: boolean } }) {
 
       {adding && (
         <Card
-          px={0}
-          pt={8}
+          p={0}
           bg="transparent"
-          withBorder={options?.adding === undefined}
+          // withBorder={options?.adding === undefined}
           style={{ overflow: 'visible' }}
         >
-          <FormTask
-            onUnmount={setAdding}
-            options={{ withoutCheck: options?.adding !== undefined }}
-          />
+          <FormTask onUnmount={setAdding} isAdding={true} />
         </Card>
       )}
 

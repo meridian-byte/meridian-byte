@@ -88,14 +88,6 @@ const DESCRIPTION_INPUT_STYLES = {
   },
 };
 
-const TABS_STYLES = {
-  tab: {
-    paddingTop: 'var(--mantine-spacing-md)',
-    paddingBottom: 'var(--mantine-spacing-md)',
-  },
-  tabLabel: { fontWeight: 600 },
-};
-
 const PRIORITY_OPTIONS = sortArray(
   [
     {
@@ -125,13 +117,11 @@ function getDefaultReminderDate(dueDate: Date | string): Date {
 
 const InputTaskList = memo(function InputTaskList({
   form,
-  isModal,
   isDesktop,
   inboxView,
   taskListOptions,
 }: {
   form: ReturnType<typeof useFormTask>['form'];
-  isModal: boolean;
   isDesktop: boolean;
   inboxView: boolean;
   taskListOptions: Array<{ value: string; label: string }>;
@@ -139,13 +129,14 @@ const InputTaskList = memo(function InputTaskList({
   return (
     <div>
       <Select
-        aria-label="Task list"
-        label={isModal ? 'Task list' : undefined}
+        label="Task list"
         placeholder={inboxView ? 'Inbox' : 'Task list'}
         size={isDesktop ? 'xs' : 'sm'}
         clearable
         clearSectionMode="clear"
         searchable
+        nothingFoundMessage="Nothing found..."
+        maxDropdownHeight={160}
         {...form.getInputProps('taskListId')}
         leftSection={<IconCategory size={ICON_SIZE - 4} stroke={ICON_STROKE_WIDTH} />}
         comboboxProps={{ withinPortal: false }}
@@ -457,39 +448,31 @@ const SectionRecurring = memo(function SectionRecurring({
 const TaskProperties = memo(function TaskProperties({
   form,
   defaultValues,
-  options,
   isDesktop,
   sharedPadding,
   sharedHeight,
   views,
   creatingTask,
   isPersistedTask,
+  isAdding = false,
   taskListOptions,
-  checked,
-  onCheckedChange,
   submitted,
-  asideViewValue,
   onClose,
 }: {
   form: ReturnType<typeof useFormTask>['form'];
   defaultValues?: Partial<TaskGet>;
-  options?: { modal?: boolean; withoutCheck?: boolean };
   isDesktop: boolean;
   sharedPadding: string;
   sharedHeight: number | undefined;
   views: ReturnType<typeof useFormTask>['views'];
   creatingTask: boolean;
   isPersistedTask: boolean;
+  isAdding?: boolean;
   taskListOptions: Array<{ value: string; label: string }>;
-  checked: boolean | undefined;
-  onCheckedChange: (checked: boolean) => void;
   submitted: boolean;
-  asideViewValue: string | undefined;
   onClose: () => void;
 }) {
   const { taskDelete } = useTaskActions();
-  const isModal = Boolean(options?.modal);
-  const withoutCheck = Boolean(options?.withoutCheck);
   const currentDueDate = form.values?.dueDate || defaultValues?.dueDate;
 
   const priorityColor = useMemo(
@@ -515,36 +498,27 @@ const TaskProperties = memo(function TaskProperties({
   const handleDeleteTask = useCallback(() => {
     if (isPersistedTask && defaultValues) {
       taskDelete(defaultValues as TaskGet);
+      onClose();
     }
-  }, [isPersistedTask, defaultValues, taskDelete]);
+  }, [isPersistedTask, defaultValues, taskDelete, onClose]);
 
   return (
     <Stack h={sharedHeight} gap={0}>
-      <ScrollArea mih={1} flex={1} style={{ overflow: 'visible' }}>
-        <Flex
-          align={isModal || withoutCheck ? undefined : 'center'}
-          direction={isModal || withoutCheck ? 'column' : 'row'}
-          pt={isModal ? sharedPadding : undefined}
-          px={isModal ? sharedPadding : undefined}
-          gap={isModal ? undefined : 5}
-          pb={isModal ? sharedPadding : 0}
-        >
-          {(isModal || withoutCheck) && (
-            <InputTaskList
-              form={form}
-              isModal={isModal}
-              isDesktop={isDesktop}
-              inboxView={Boolean(views.inboxView)}
-              taskListOptions={taskListOptions}
-            />
-          )}
+      <ScrollArea mih={1} flex={isDesktop ? 1 : undefined} style={{ overflow: 'visible' }}>
+        <Flex direction="column" p={sharedPadding}>
+          <InputTaskList
+            form={form}
+            isDesktop={isDesktop}
+            inboxView={Boolean(views.inboxView)}
+            taskListOptions={taskListOptions}
+          />
 
           <div>
             <Select
               aria-label="Priority"
-              label={isModal ? 'Priority' : undefined}
+              label="Priority"
               placeholder="Priority"
-              comboboxProps={{ withinPortal: !isModal }}
+              comboboxProps={{ withinPortal: false }}
               size={isDesktop ? 'xs' : 'sm'}
               {...form.getInputProps('priority')}
               leftSection={
@@ -556,38 +530,36 @@ const TaskProperties = memo(function TaskProperties({
             />
           </div>
 
-          <Divider mt={isModal ? 16 : 8} mb={8} />
-
-          <div>
-            <DateInput
-              aria-label="Due date"
-              label={isModal ? 'Due date' : undefined}
-              placeholder="Due date"
-              size={isDesktop ? 'xs' : 'sm'}
-              clearable
-              disabled={creatingTask && Boolean(views.todayView)}
-              minDate={minDueDate}
-              maxDate={maxDueDate}
-              {...form.getInputProps('dueDate')}
-              leftSection={<IconCalendarEvent size={ICON_SIZE - 4} stroke={ICON_STROKE_WIDTH} />}
-            />
-          </div>
-
-          {isModal && (
+          {!isAdding && (
             <>
-              {defaultValues?.dueDate && <Divider my={16} />}
+              <Divider mt={16} mb={8} />
+
+              <div>
+                <DateInput
+                  aria-label="Due date"
+                  label="Due date"
+                  placeholder="Due date"
+                  size={isDesktop ? 'xs' : 'sm'}
+                  clearable
+                  disabled={creatingTask && Boolean(views.todayView)}
+                  minDate={minDueDate}
+                  maxDate={maxDueDate}
+                  {...form.getInputProps('dueDate')}
+                  leftSection={
+                    <IconCalendarEvent size={ICON_SIZE - 4} stroke={ICON_STROKE_WIDTH} />
+                  }
+                />
+              </div>
+
+              {currentDueDate && <Divider my={16} />}
               <SectionReminder
                 taskId={defaultValues?.id}
                 currentDueDate={currentDueDate}
                 isDesktop={isDesktop}
                 isPersistedTask={isPersistedTask}
               />
-            </>
-          )}
 
-          {isModal && (
-            <>
-              {defaultValues?.dueDate && <Divider my={16} />}
+              {currentDueDate && <Divider my={16} />}
               <SectionRecurring
                 defaultValues={defaultValues}
                 currentDueDate={currentDueDate}
@@ -598,34 +570,9 @@ const TaskProperties = memo(function TaskProperties({
         </Flex>
       </ScrollArea>
 
-      <Divider my={isModal ? undefined : sharedPadding} />
+      <Divider />
 
-      {!isPersistedTask && asideViewValue === ASIDE_VIEW_NAMES.NEW.STRIDE.TASK && withoutCheck && (
-        <div>
-          <Checkbox
-            label="Close when done"
-            checked={Boolean(checked)}
-            onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-            mb="xs"
-          />
-        </div>
-      )}
-
-      <Group
-        justify={isModal ? 'end' : 'space-between'}
-        gap="xs"
-        p={isModal ? sharedPadding : undefined}
-      >
-        {!(isModal || withoutCheck) && (
-          <InputTaskList
-            form={form}
-            isModal={isModal}
-            isDesktop={isDesktop}
-            inboxView={Boolean(views.inboxView)}
-            taskListOptions={taskListOptions}
-          />
-        )}
-
+      <Group justify="end" gap="xs" p={sharedPadding}>
         <Group gap="xs">
           <Button
             disabled={submitted}
@@ -642,7 +589,7 @@ const TaskProperties = memo(function TaskProperties({
             </Button>
           )}
 
-          {isModal && (
+          {isPersistedTask && !isAdding && (
             <ModalConfirm
               props={{
                 variant: Alert.DANGER,
@@ -668,73 +615,27 @@ const TaskProperties = memo(function TaskProperties({
   );
 });
 
-const TaskTab = memo(function TaskTab({
-  content,
-  properties,
-}: {
-  content?: React.ReactNode;
-  properties?: React.ReactNode;
-}) {
-  return (
-    <Box>
-      <Tabs defaultValue="content" styles={TABS_STYLES} keepMounted>
-        <TabsList justify="center" grow>
-          <TabsTab value="content">
-            <Group justify="center">
-              <IconPencilCog size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-              <span>Content</span>
-            </Group>
-          </TabsTab>
-
-          <TabsTab value="properties">
-            <Group justify="center">
-              <IconSettings size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-              <span>Properties</span>
-            </Group>
-          </TabsTab>
-        </TabsList>
-
-        <TabsPanel
-          value="content"
-          bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))"
-        >
-          {content}
-        </TabsPanel>
-
-        <TabsPanel value="properties">{properties}</TabsPanel>
-      </Tabs>
-    </Box>
-  );
-});
-
 export default function Task({
   defaultValues,
   onUnmount,
-  options,
+  isAdding = false,
 }: {
   defaultValues?: Partial<TaskGet>;
   onUnmount?: React.Dispatch<React.SetStateAction<boolean>>;
-  options?: { modal?: boolean; withoutCheck?: boolean };
+  isAdding?: boolean;
 }) {
   const { ready, isDesktop } = useBreakpointFlags();
-
-  const [checked, setChecked] = useState(options?.withoutCheck);
   const { form, submitted, handleSubmit, views } = useFormTask({
-    options: { closeWhenDone: checked },
     defaultValues,
   });
 
   const { closeModalView } = useViewModal();
-  const { asideViewValue } = useViewAside();
-  const { handleToggleChildAside } = useAppshellChild();
   const taskLists = useStoreTaskList((s) => s.taskLists);
 
   const isPersistedTask = Boolean(defaultValues?.updatedAt);
   const creatingTask = !isPersistedTask;
-  const isModal = Boolean(options?.modal);
-  const withoutCheck = Boolean(options?.withoutCheck);
   const sharedPadding = 'md';
-  const sharedHeight = isModal ? (isDesktop ? 400 : 480) : undefined;
+  const sharedHeight = isDesktop ? 400 : undefined;
 
   const taskListOptions = useMemo(
     () => (taskLists || []).map((tli) => ({ value: tli.id, label: tli.title })),
@@ -742,23 +643,17 @@ export default function Task({
   );
 
   const handleClose = useCallback(() => {
-    if (onUnmount && !withoutCheck) {
+    if (onUnmount) {
       onUnmount(false);
-    } else if (!isPersistedTask) {
-      handleToggleChildAside();
     } else {
       closeModalView();
     }
-  }, [onUnmount, withoutCheck, isPersistedTask, handleToggleChildAside, closeModalView]);
+  }, [onUnmount, closeModalView]);
 
-  const handleFormSubmit = useMemo(
-    () =>
-      form.onSubmit(() => {
-        handleSubmit();
-        if (onUnmount) onUnmount(false);
-      }),
-    [form, handleSubmit, onUnmount],
-  );
+  const handleFormSubmit = form.onSubmit(() => {
+    handleSubmit();
+    if (onUnmount) onUnmount(false);
+  });
 
   if (!ready) {
     return null;
@@ -768,100 +663,80 @@ export default function Task({
     <TaskProperties
       form={form}
       defaultValues={defaultValues}
-      options={options}
       isDesktop={isDesktop}
       sharedPadding={sharedPadding}
       sharedHeight={sharedHeight}
       views={views}
       creatingTask={creatingTask}
       isPersistedTask={isPersistedTask}
+      isAdding={isAdding}
       taskListOptions={taskListOptions}
-      checked={checked}
-      onCheckedChange={setChecked}
       submitted={submitted}
-      asideViewValue={asideViewValue || ''}
       onClose={handleClose}
     />
   );
 
   const contentNode = (
-    <ScrollArea
-      h={sharedHeight}
-      py={isModal ? undefined : 0}
-      p={withoutCheck ? 'xs' : sharedPadding}
-      style={{ overflow: 'visible' }}
-    >
+    <ScrollArea h={sharedHeight} p={sharedPadding} style={{ overflow: 'visible' }}>
       <Grid gap={0}>
-        {!withoutCheck && (
-          <GridCol span={{ md: isModal ? 1 : 0.5 }} visibleFrom="md">
-            <Group pl={isModal ? 5 : 0}>
-              <Checkbox
-                aria-label="Complete"
-                defaultChecked={Boolean(form.values.complete)}
-                {...form.getInputProps('complete')}
-                size="sm"
-                disabled={creatingTask && Boolean(views.completeView)}
-                radius={99}
-                mt={12}
-              />
-            </Group>
-          </GridCol>
-        )}
+        <GridCol span={{ md: 1 }} visibleFrom="md">
+          <Group pl={5}>
+            <Checkbox
+              aria-label="Complete"
+              defaultChecked={Boolean(form.values.complete)}
+              {...form.getInputProps('complete')}
+              size="sm"
+              disabled={creatingTask && Boolean(views.completeView)}
+              radius={99}
+              mt={12}
+            />
+          </Group>
+        </GridCol>
 
-        <GridCol span={{ md: isModal ? 11 : withoutCheck ? 12 : 11.5 }}>
+        <GridCol span={{ md: 11 }}>
           <Stack gap="xs">
-            <div>
-              <TextInput
-                required
-                aria-label="Title"
-                placeholder="Title"
-                variant="unstyled"
-                styles={TITLE_INPUT_STYLES}
-                {...form.getInputProps('title')}
-                size="md"
-              />
+            <TextInput
+              required
+              aria-label="Title"
+              placeholder="Title"
+              variant="unstyled"
+              styles={TITLE_INPUT_STYLES}
+              {...form.getInputProps('title')}
+              size="md"
+            />
 
-              <div>
-                <Textarea
-                  aria-label="Description"
-                  placeholder="Description"
-                  variant="unstyled"
-                  styles={DESCRIPTION_INPUT_STYLES}
-                  {...form.getInputProps('description')}
-                  size="sm"
-                  autosize
-                  minRows={1}
-                  maxRows={isModal ? undefined : 5}
-                />
-              </div>
-            </div>
-
-            {!isModal && propertiesNode}
+            <Textarea
+              aria-label="Description"
+              placeholder="Description"
+              variant="unstyled"
+              styles={DESCRIPTION_INPUT_STYLES}
+              {...form.getInputProps('description')}
+              size="sm"
+              autosize
+              minRows={1}
+            />
           </Stack>
         </GridCol>
       </Grid>
     </ScrollArea>
   );
 
-  if (isModal && !isDesktop) {
-    return <TaskTab content={contentNode} properties={propertiesNode} />;
-  }
-
   return (
     <Box component="form" onSubmit={handleFormSubmit} noValidate>
       <Grid gap={0}>
         <GridCol
-          span={{ base: 12, md: isModal ? 8 : 12 }}
-          bg={
-            isModal
-              ? 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))'
-              : undefined
-          }
+          span={{ base: 12, md: 8 }}
+          bg="light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))"
         >
           {contentNode}
         </GridCol>
 
-        <GridCol span={{ base: 12, md: 4 }}>{isModal ? propertiesNode : null}</GridCol>
+        <GridCol
+          span={{ base: 12, md: 4 }}
+          bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))"
+        >
+          {propertiesNode}
+        </GridCol>
       </Grid>
     </Box>
   );
