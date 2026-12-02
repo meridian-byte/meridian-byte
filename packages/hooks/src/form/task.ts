@@ -52,7 +52,7 @@ export const useFormTask = (params?: {
     },
     {
       title: hasLength({ min: 2, max: 255 }, true),
-      description: hasLength({ max: 20480 }, true),
+      description: hasLength({ max: 20480 }, 'Maximum of 20480 characters required'),
     },
     {
       resetOnSuccess: true,

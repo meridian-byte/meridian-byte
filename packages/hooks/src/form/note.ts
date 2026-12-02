@@ -29,7 +29,7 @@ export const useFormNote = (params?: {
       content: params?.defaultValues?.content || '',
     },
     {
-      title: hasLength({ min: 2, max: 255 }, 'Between 2 and 255 characters required'),
+      title: hasLength({ min: 2, max: 255 }, true),
     },
     {
       resetOnSuccess: true,
