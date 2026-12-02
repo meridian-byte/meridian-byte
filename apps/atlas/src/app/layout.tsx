@@ -8,6 +8,7 @@ import { ColorSchemeScript, MantineColorScheme, mantineHtmlProps } from '@mantin
 import { getAppTheme } from '@repo/constants';
 import { getAppResolver } from '@atlas/resolver';
 import { ColorScheme } from '@repo/types';
+import PageAuthPin from '@atlas/ui/partial/page/auth-pin';
 
 import './globals.css';
 
@@ -99,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           theme={getAppTheme}
           cssVariablesResolver={getAppResolver}
         >
-          {children}
+          <PageAuthPin>{children}</PageAuthPin>
         </ProviderMantine>
       </body>
     </html>

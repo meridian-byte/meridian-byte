@@ -1,6 +1,6 @@
 'use server';
 
-import { EncryptionAlg } from '@repo/types';
+import { EncryptionAlg, Hashing } from '@repo/types';
 import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 
 export const jwtOps = async (
@@ -48,4 +48,83 @@ export const jwtOps = async (
       }
     },
   };
+};
+
+const HMAC_HASH_MAP: Record<EncryptionAlg, Hashing> = {
+  [EncryptionAlg.HS256]: Hashing.SHA256,
+  [EncryptionAlg.HS384]: Hashing.SHA384,
+  [EncryptionAlg.HS512]: Hashing.SHA512,
+};
+
+const encoder = new TextEncoder();
+
+const toHex = (buffer: ArrayBuffer): string =>
+  Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+const fromHex = (hex: string): Uint8Array | null => {
+  if (hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+};
+
+/**
+ * Generates a hex-encoded digest for a plain string (e.g., SHA-256).
+ */
+export const hashText = async (
+  value: string,
+  algorithm: Hashing = Hashing.SHA256,
+): Promise<string> => {
+  const digest = await crypto.subtle.digest(algorithm, encoder.encode(value));
+  return toHex(digest);
+};
+
+/**
+ * Generates a hex-encoded HMAC signature using a shared secret key.
+ */
+export const signHmac = async (
+  value: string,
+  secret: string,
+  algorithm: EncryptionAlg = EncryptionAlg.HS256,
+): Promise<string> => {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: HMAC_HASH_MAP[algorithm] },
+    false,
+    ['sign'],
+  );
+
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(value));
+  return toHex(signature);
+};
+
+/**
+ * Verifies a value against an expected HMAC hex signature using Web Crypto verification.
+ */
+export const verifyHmac = async (
+  value: string,
+  secret: string,
+  expectedHexSignature: string,
+  algorithm: EncryptionAlg = EncryptionAlg.HS256,
+): Promise<boolean> => {
+  const signatureBytes = fromHex(expectedHexSignature);
+  if (!signatureBytes) return false;
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: HMAC_HASH_MAP[algorithm] },
+    false,
+    ['verify'],
+  );
+
+  return crypto.subtle.verify(
+    'HMAC',
+    key,
+    signatureBytes.buffer as ArrayBuffer,
+    encoder.encode(value),
+  );
 };

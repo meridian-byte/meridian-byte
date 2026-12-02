@@ -47,7 +47,8 @@
         "NEXT_PUBLIC_VERCEL_URL",
         "NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF",
 
-        "NEXT_JWT_SECRET"
+        "NEXT_JWT_SECRET",
+        "NEXT_PUBLIC_AUTH_PIN_HASH"
       ],
       "outputs": ["dist/**", ".next/**"]
     },

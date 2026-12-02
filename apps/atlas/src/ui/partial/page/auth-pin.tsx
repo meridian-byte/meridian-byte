@@ -2,31 +2,52 @@
 
 import React, { useEffect, useState } from 'react';
 import { Button, Group, PinInput, Stack } from '@mantine/core';
-import { getFromLocalStorage, saveToLocalStorage } from '@repo/utils';
+import { getFromLocalStorage, hashText, saveToLocalStorage } from '@repo/utils';
 import { STORAGE_NAME } from '@repo/constants';
 import { useNotification } from '@repo/hooks';
-import { SessionCookie, Variant } from '@repo/types';
+import { Hashing, Variant } from '@repo/types';
+
+const AUTH_PIN_HASH = process.env.NEXT_PUBLIC_AUTH_PIN_HASH || '';
 
 export default function AuthPin({
-  authPin,
-  serverSession,
+  expectedHash = AUTH_PIN_HASH,
   children,
 }: {
-  authPin: string;
-  serverSession: SessionCookie | null;
+  expectedHash?: string;
   children: React.ReactNode;
 }) {
   const [hydrated, setHydrated] = useState(false);
+  const [pin, setPin] = useState('');
+  const [isUnlocked, setIsUnlocked] = useState(false);
 
   const { showNotification } = useNotification();
 
-  const [pin, setPin] = useState('');
+  useEffect(() => {
+    let active = true;
 
-  const handleSave = () => {
-    const isMatch = pin == authPin;
+    const restoreSession = async () => {
+      const savedDigest = getFromLocalStorage(STORAGE_NAME.AUTH.LOCAL_PIN);
+      if (active && savedDigest && savedDigest === expectedHash) {
+        setIsUnlocked(true);
+      }
+      if (active) {
+        setHydrated(true);
+      }
+    };
 
-    if (isMatch) {
-      saveToLocalStorage(STORAGE_NAME.AUTH.LOCAL_PIN, authPin);
+    restoreSession();
+
+    return () => {
+      active = false;
+    };
+  }, [expectedHash]);
+
+  const handleVerify = async () => {
+    const enteredDigest = await hashText(pin, Hashing.SHA256);
+
+    if (enteredDigest === expectedHash) {
+      saveToLocalStorage(STORAGE_NAME.AUTH.LOCAL_PIN, enteredDigest);
+      setIsUnlocked(true);
     } else {
       showNotification({
         variant: Variant.FAILED,
@@ -38,33 +59,23 @@ export default function AuthPin({
     setPin('');
   };
 
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
-
   if (!hydrated) return null;
 
-  if (!serverSession) {
-    const localPin = getFromLocalStorage(STORAGE_NAME.AUTH.LOCAL_PIN);
+  if (!isUnlocked) {
+    return (
+      <Stack mih={'100vh'} justify="center">
+        <Group justify="center">
+          <PinInput mask type="number" value={pin} onChange={setPin} />
+        </Group>
 
-    if (!localPin) {
-      return (
-        <Stack mih={'100vh'} justify="center">
-          <Group justify="center">
-            <PinInput mask type="number" value={pin} onChange={setPin} />
-          </Group>
-
-          <Group justify="center">
-            <Button onClick={handleSave} disabled={pin.length != 4}>
-              Verify
-            </Button>
-          </Group>
-        </Stack>
-      );
-    } else {
-      return children;
-    }
-  } else {
-    return children;
+        <Group justify="center">
+          <Button onClick={handleVerify} disabled={pin.length !== 4}>
+            Verify
+          </Button>
+        </Group>
+      </Stack>
+    );
   }
+
+  return children;
 }
