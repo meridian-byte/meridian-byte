@@ -1,6 +1,5 @@
-import { PARAM_NAME } from '@repo/constants';
+import { URL_PARAM_NAME } from '@repo/constants';
 import { capitalizeWords } from './string';
-import { authRoutes, ignoredAuthRoutes, ignoredRoutes, protectedRoutes } from '@repo/constants';
 
 /**
  * Appends a redirect query parameter to a target URL
@@ -12,26 +11,48 @@ export const setRedirectUrl = (params: {
 }) => {
   const target = params.targetUrl;
   const redirect = params.redirectUrl || '';
-  const paramName = params.redirectParamName || PARAM_NAME.REDIRECT;
+  const paramName = params.redirectParamName || URL_PARAM_NAME.REDIRECT;
 
   return `${target}?${paramName}=${encodeURIComponent(redirect)}`;
 };
 
+type ParamKeyInput = string | string[];
+
 /**
- * Retrieves one or more query parameters from the current browser URL.
- * - If no parameter is provided, returns all parameters as an object.
- * - If a string is provided, returns that parameter's value.
- * - If an array is provided, returns an object with those parameters.
+ * Normalizes string or string[] input into a flat array of keys.
  */
-export const getUrlParam = (
-  paramNames?: string | string[],
-): string | Record<string, string | null> | null => {
+const normalizeKeys = (input?: ParamKeyInput): string[] => {
+  if (!input) return [];
+  return Array.isArray(input) ? input : [input];
+};
+
+/**
+ * Updates browser location state silently without page reloads and dispatches
+ * a popstate event to notify state subscribers (e.g., React listeners).
+ */
+const updateUrlAndNotify = (url: URL): void => {
+  window.history.pushState({}, '', url.toString());
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
+
+/**
+ * Retrieves query parameter(s) from the current browser URL.
+ * - `getUrlParams()` -> returns all params as key-value pairs
+ * - `getUrlParams('a')` -> returns string or null
+ * - `getUrlParams(['a', 'b'])` -> returns object with specified keys
+ */
+// export function getUrlParams(): Record<string, string>;
+// export function getUrlParams(paramName: string): string | null;
+// export function getUrlParams(paramNames: string[]): Record<string, string | null>;
+export function getUrlParams(
+  paramNames?: ParamKeyInput,
+): string | Record<string, string | null> | null {
   if (typeof window === 'undefined') return null;
 
   const urlParams = new URLSearchParams(window.location.search);
 
-  // Return all params if no specific name(s) provided
-  if (!paramNames) {
+  // Return all params
+  if (paramNames === undefined) {
     const allParams: Record<string, string> = {};
     urlParams.forEach((value, key) => {
       allParams[key] = value;
@@ -39,54 +60,72 @@ export const getUrlParam = (
     return allParams;
   }
 
-  // Return a single param
+  // Single param query
   if (typeof paramNames === 'string') {
     return urlParams.get(paramNames);
   }
 
-  // Return multiple params
-  const result: Record<string, string | null> = {};
-  for (const name of paramNames) {
-    result[name] = urlParams.get(name);
-  }
-
-  return result;
-};
-
-/**
- * Removes one or more query parameters from the current browser URL
- */
-export const removeUrlParam = (paramNames: string | string[]): void => {
-  if (typeof window === 'undefined') return;
-
-  const url = new URL(window.location.href);
-  const names = Array.isArray(paramNames) ? paramNames : [paramNames];
-
-  names.forEach((name) => url.searchParams.delete(name));
-
-  window.history.replaceState({}, '', url.toString());
-};
+  // Multiple params query
+  return paramNames.reduce<Record<string, string | null>>((acc, key) => {
+    acc[key] = urlParams.get(key);
+    return acc;
+  }, {});
+}
 
 /**
  * Adds, updates, or removes query parameters in the current browser URL.
- * If a value is null, undefined, or an empty string, that parameter will be removed.
- * @param params - Object of parameters to set or remove
+ * Accepts:
+ * - A single key and value: `setUrlParams('page', '2')`
+ * - An object of key-value pairs: `setUrlParams({ page: '2', filter: 'active', oldParam: null })`
+ *
+ * Parameters set to `null`, `undefined`, or `""` will be removed.
  */
-export const setUrlParam = (params: Record<string, string | null | undefined>): void => {
+export function setUrlParams(
+  params: Record<string, string | number | boolean | null | undefined>,
+): void;
+export function setUrlParams(
+  key: string,
+  value: string | number | boolean | null | undefined,
+): void;
+export function setUrlParams(
+  keyOrParams: string | Record<string, string | number | boolean | null | undefined>,
+  value?: string | number | boolean | null | undefined,
+): void {
   if (typeof window === 'undefined') return;
 
   const url = new URL(window.location.href);
 
-  Object.entries(params).forEach(([key, value]) => {
-    if (value == null || value === '') {
+  const updates = typeof keyOrParams === 'string' ? { [keyOrParams]: value } : keyOrParams;
+
+  Object.entries(updates).forEach(([key, val]) => {
+    if (val == null || val === '') {
       url.searchParams.delete(key);
     } else {
-      url.searchParams.set(key, value);
+      url.searchParams.set(key, String(val));
     }
   });
 
-  // Update the URL without reloading the page
-  window.history.replaceState({}, '', url.toString());
+  updateUrlAndNotify(url);
+}
+
+/**
+ * Removes query parameters from the current browser URL.
+ * - `removeUrlParams()` -> clears all parameters
+ * - `removeUrlParams('page')` -> removes single parameter
+ * - `removeUrlParams(['page', 'sort'])` -> removes multiple parameters
+ */
+export const removeUrlParams = (paramNames?: ParamKeyInput): void => {
+  if (typeof window === 'undefined') return;
+
+  const url = new URL(window.location.href);
+
+  if (!paramNames) {
+    url.search = '';
+  } else {
+    normalizeKeys(paramNames).forEach((key) => url.searchParams.delete(key));
+  }
+
+  updateUrlAndNotify(url);
 };
 
 /**

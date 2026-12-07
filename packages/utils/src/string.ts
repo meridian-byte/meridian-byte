@@ -129,19 +129,19 @@ export interface PriorityDetails {
 }
 
 const PRIORITY_MAP: Record<Priority, PriorityDetails> = {
-  [Priority.URGENT_IMPORTANT]: {
+  ['URGENT_IMPORTANT']: {
     label: 'Priority 1',
     color: 'red',
   },
-  [Priority.NOT_URGENT_IMPORTANT]: {
+  ['NOT_URGENT_IMPORTANT']: {
     label: 'Priority 2',
     color: 'yellow',
   },
-  [Priority.URGENT_UNIMPORTANT]: {
+  ['URGENT_UNIMPORTANT']: {
     label: 'Priority 3',
     color: 'blue',
   },
-  [Priority.NOT_URGENT_UNIMPORTANT]: {
+  ['NOT_URGENT_UNIMPORTANT']: {
     label: 'Priority 4',
     color: 'gray',
   },
@@ -159,16 +159,16 @@ export interface FrequencyDetails {
 }
 
 const FREQUENCY_MAP: Record<Frequency, FrequencyDetails> = {
-  [Frequency.DAILY]: {
+  ['DAILY']: {
     label: 'Day',
   },
-  [Frequency.WEEKLY]: {
+  ['WEEKLY']: {
     label: 'Week',
   },
-  [Frequency.MONTHLY]: {
+  ['MONTHLY']: {
     label: 'Month',
   },
-  [Frequency.ANNUALLY]: {
+  ['ANNUALLY']: {
     label: 'Year',
   },
 };

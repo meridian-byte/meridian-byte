@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-import { APP_DESC, APP_NAME, DEFAULT_COLOR_SCHEME } from '@repo/constants';
-import { getCookieServer, getOSTheme } from '@repo/utils';
-import { COOKIE_NAME } from '@repo/constants';
+import { Geist, JetBrains_Mono, Geist_Mono } from 'next/font/google';
 import { ProviderMantine } from '@repo/ui';
-import { ColorSchemeScript, MantineColorScheme, mantineHtmlProps } from '@mantine/core';
-import { getAppTheme } from '@repo/constants';
+import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
+import { APP_DESC, APP_NAME } from '@atlas/constants/app';
+import { mantineTheme } from '@atlas/theme';
 import { getAppResolver } from '@atlas/resolver';
-import { ColorScheme } from '@repo/types';
-import PageAuthPin from '@atlas/ui/partial/page/auth-pin';
+import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
+import { ProviderAuth } from '@repo/ui';
+import { ProviderRouteProtection } from '@repo/ui';
 
 import './globals.css';
 
@@ -19,21 +18,25 @@ import '@mantine/dates/styles.css';
 // ‼️ import schedule styles after core and dates package styles
 import '@mantine/schedule/styles.css';
 import '@mantine/notifications/styles.css';
-import '@mantine/tiptap/styles.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const fontDefault = Geist({
+  variable: '--font-default',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const fontDefaultHeading = JetBrains_Mono({
+  variable: '--font-default-heading',
+  subsets: ['latin'],
+});
+
+const fontDefaultMono = Geist_Mono({
+  variable: '--font-default-mono',
   subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: APP_NAME.ATLAS,
-  description: APP_DESC.ATLAS,
+  title: { default: APP_NAME, template: `%s - ${APP_NAME}` },
+  description: APP_DESC,
   robots: {
     index: false,
     follow: false,
@@ -41,40 +44,31 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // 1. Get the CALCULATED theme from middleware (not the 'auto' state)
-  const theme = await getCookieServer(COOKIE_NAME.COLOR_SCHEME);
-  const resolvedTheme = (theme ||
-    getOSTheme(DEFAULT_COLOR_SCHEME, { inServer: true })) as MantineColorScheme;
-
   return (
     <html
       lang="en"
       {...mantineHtmlProps}
-      data-mantine-color-scheme={resolvedTheme}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-mantine-color-scheme={DEFAULT_COLOR_SCHEME}
+      className={`${fontDefault.variable} ${fontDefaultHeading.variable} ${fontDefaultMono.variable} h-full antialiased`}
     >
       <head>
         <meta charSet="UTF-8" />
-
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
         {/* General Web App Metadata */}
-        <meta name="application-name" content={APP_NAME.ATLAS} />
+        <meta name="application-name" content={APP_NAME} />
         {/* <meta
           name="theme-color"
-          content={resolvedTheme == ColorScheme.LIGHT ? '#ffffff' : '#000000'}
+          content={DEFAULT_COLOR_SCHEME}
         /> */}
         <meta name="theme-color" content={'#b08e67'} />
-        <meta
-          name="background-color"
-          content={resolvedTheme == ColorScheme.LIGHT ? '#ffffff' : '#000000'}
-        />
+        <meta name="background-color" content={DEFAULT_COLOR_SCHEME} />
         {/* <meta name="background-color" content={'#b08e67'} /> */}
 
         {/* Apple Web App Tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content={APP_NAME.ATLAS} />
+        <meta name="apple-mobile-web-app-title" content={APP_NAME} />
 
         {/* Misc. Mobile Enhancements */}
         <meta name="format-detection" content="telephone=no" />
@@ -90,19 +84,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
 
-        <ColorSchemeScript defaultColorScheme={resolvedTheme} />
+        <ColorSchemeScript defaultColorScheme={DEFAULT_COLOR_SCHEME} />
       </head>
 
       <body className="min-h-full flex flex-col">
-        <ProviderMantine
-          options={{ withNotifications: true }}
-          colorScheme={resolvedTheme}
-          theme={getAppTheme}
-          cssVariablesResolver={getAppResolver}
-        >
-          <PageAuthPin>{children}</PageAuthPin>
-        </ProviderMantine>
+        <RootWrapper>{children}</RootWrapper>
       </body>
     </html>
+  );
+}
+
+function RootWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <ProviderMantine
+      options={{ withNotifications: true }}
+      colorScheme={DEFAULT_COLOR_SCHEME}
+      defaultColorScheme={DEFAULT_COLOR_SCHEME}
+      theme={mantineTheme}
+      cssVariablesResolver={getAppResolver}
+    >
+      <ProviderAuth>
+        <ProviderRouteProtection>
+          <>{children}</>
+        </ProviderRouteProtection>
+      </ProviderAuth>
+    </ProviderMantine>
   );
 }

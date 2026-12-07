@@ -2,7 +2,8 @@
   "extends": "@repo/config/tsconfig/next.base.json",
   "compilerOptions": {
     "paths": {
-      "@web/*": ["./src/*"]
+      "@web/*": ["./src/*"],
+      "@payload-config": ["./src/payload.config.ts"]
     }
   },
   "include": [

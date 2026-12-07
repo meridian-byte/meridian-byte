@@ -3,7 +3,9 @@ import { next } from '@repo/constants';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@repo/ui'],
-  ...next,
+  // output: 'export',
+  // trailingSlash: true,
+  ...(next as NextConfig),
 };
 
 export default nextConfig;

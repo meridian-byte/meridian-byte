@@ -1,7 +1,7 @@
 'use client';
 
 import { Group } from '@mantine/core';
-import { images } from '@repo/constants';
+import { images } from '@web/constants/images';
 import React, { useState, useEffect } from 'react';
 
 interface CountdownState {

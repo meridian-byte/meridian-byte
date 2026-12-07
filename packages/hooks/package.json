@@ -16,8 +16,6 @@
   "dependencies": {
     "@mantine/form": "^9.4.2",
     "@mantine/hooks": "^9.4.2",
-    "@mantine/notifications": "^9.4.2",
-    "@repo/auth": "workspace:*",
     "@repo/constants": "workspace:*",
     "@repo/cloudbase": "workspace:*",
     "@repo/types": "workspace:*",
@@ -26,10 +24,12 @@
     "@repo/utils": "workspace:*",
     "@repo/store": "workspace:*",
     "dayjs": "^1.11.21",
+    "next": "^16.3.3",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@repo/config": "workspace:*",

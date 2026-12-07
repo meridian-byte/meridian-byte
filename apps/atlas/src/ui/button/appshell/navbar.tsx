@@ -4,17 +4,15 @@ import React from 'react';
 import { IconArrowBarLeft, IconArrowBarRight, IconMenu2, IconX } from '@tabler/icons-react';
 import { ActionIcon, Skeleton, Tooltip } from '@mantine/core';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { useStoreAppShell } from '@repo/store';
-import { SHELL_VALUES } from '@atlas/constants';
+import { useStoreAppshell } from '@repo/store';
+import { SHELL_VALUES } from '@atlas/constants/values';
 
-import { useBreakpointFlags } from '@repo/hooks';
+import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
 
 export default function Navbar({ options }: { options?: { hideWhenOpen?: boolean } }) {
   const { ready, isDesktop } = useBreakpointFlags();
 
-  const navbarChild = useStoreAppShell((s) => s.appshell?.child?.navbar);
-  // const asideChild = useStoreAppShell((s) => s.appshell?.child?.aside);
-  const toggleNavbarChild = useStoreAppShell((s) => s.toggleNavbarChild);
+  const { navbarChild, navbarChildToggle } = useAppshellActions();
 
   const states = {
     iconLeft: isDesktop
@@ -50,7 +48,7 @@ export default function Navbar({ options }: { options?: { hideWhenOpen?: boolean
         color="gray"
         aria-label={label}
         size={isDesktop ? sharedHeight : ICON_WRAPPER_SIZE * 1.25}
-        onClick={toggleNavbarChild}
+        onClick={navbarChildToggle}
         display={!options?.hideWhenOpen ? undefined : navbarChild ? 'none' : undefined}
         miw={isDesktop ? 47.43 : ICON_SIZE * 1.25}
       >

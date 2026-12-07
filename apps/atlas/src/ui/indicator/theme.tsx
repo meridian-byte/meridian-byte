@@ -3,19 +3,17 @@
 import React, { startTransition, useEffect, useState } from 'react';
 import {
   ActionIcon,
-  Group,
   MantineColorScheme,
   Skeleton,
   Stack,
-  Text,
   Tooltip,
   useMantineColorScheme,
 } from '@mantine/core';
 import { ColorScheme } from '@repo/types';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
-import { capitalizeWord, capitalizeWords } from '@repo/utils';
-import { SHELL_VALUES } from '@atlas/constants';
+import { capitalizeWords } from '@repo/utils';
+import { SHELL_VALUES } from '@atlas/constants/values';
 
 import { useBreakpointFlags } from '@repo/hooks';
 

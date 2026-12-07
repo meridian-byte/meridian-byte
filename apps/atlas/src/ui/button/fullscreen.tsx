@@ -5,7 +5,7 @@ import { useFullscreenDocument, useMediaQuery } from '@mantine/hooks';
 import { ActionIcon, Group, Tooltip } from '@mantine/core';
 import { IconArrowsMaximize, IconArrowsMinimize } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { SHELL_VALUES } from '@atlas/constants';
+import { SHELL_VALUES } from '@atlas/constants/values';
 import { useBreakpointFlags } from '@repo/hooks';
 
 export default function Fullscreen() {

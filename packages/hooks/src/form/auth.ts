@@ -1,168 +1,141 @@
 'use client';
 
-import { getFromLocalStorage, getUrlParam, isProduction, validators } from '@repo/utils';
-import { signIn, signInCallback } from '@repo/handlers';
-import { AuthAction, SessionCookie } from '@repo/types';
-import {
-  AUTH_URLS,
-  COOKIE_NAME,
-  STORAGE_NAME,
-  PARAM_NAME,
-  SECONDS_HOUR,
-  SECONDS_MINUTE,
-} from '@repo/constants';
-import { useEffect, useState } from 'react';
-import { getCookieClient, setCookieClient } from '@repo/utils';
+import { getUrlParams, validators } from '@repo/utils';
+import { AUTH_ROUTE, URL_PARAM_NAME } from '@repo/constants';
+import { useState } from 'react';
 import { useForm } from '@mantine/form';
-import { useStoreWorkspace } from '@repo/store';
+import { useRouter } from 'next/navigation';
+import { supabaseClient } from '@repo/cloudbase';
 
-export const useFormAuth = (params: { action: AuthAction; baseUrl: string }) => {
-  const [step, setStep] = useState<'email' | 'otp'>('email');
+export const useFormAuth = () => {
+  const router = useRouter();
+
+  const [step, setStep] = useState<'request' | 'verify'>('request');
   const [display, setDisplay] = useState<{ error?: string; message?: string } | null>(null);
 
   const [submitted, setSubmitted] = useState(false);
 
-  const form = useForm({ initialValues: { email: '', otp: '' } });
+  const form = useForm({ initialValues: { email: '', token: '' } });
 
-  const workspaces = useStoreWorkspace((s) => s.workspaces);
+  // oauth: google
+  const handleGoogleLogin = async () => {
+    if (submitted) return;
 
-  const submitOps = {
-    submitEmail: async (values: typeof form.values, options?: { resend?: boolean }) => {
-      if (submitted) return;
-      if (display) setDisplay(null);
+    if (form.values.email.trim().length) {
+      // clear email field if not empty
+      form.setFieldValue('email', '');
+    }
 
-      if (options?.resend) {
-        let loginCookie: SessionCookie | null = getCookieClient(COOKIE_NAME.AUTH.LOGIN);
+    setSubmitted(true);
 
-        if (loginCookie && new Date(loginCookie.updatedAt)) {
-          // get 1 min from previous OTP request
-          const nextMinute = new Date(
-            new Date(loginCookie.updatedAt).getTime() + 1 * SECONDS_MINUTE * 1000,
-          );
+    const redirect = getUrlParams(URL_PARAM_NAME.REDIRECT) as string | null;
 
-          if (new Date() < nextMinute) {
-            setDisplay({ error: 'You can request code again after 1 minute.' });
-            return;
-          }
-        }
-      }
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        // Points back to your static app's callback route
+        redirectTo: window.location.origin + AUTH_ROUTE.SIGN_IN_CALLBACK + (redirect || ''),
+      },
+    });
 
-      if (step != 'email') setStep('email');
-
-      if (options?.resend) {
-        if (values.otp) form.setFieldValue('otp', '');
-      }
-
-      // manual validate
-      if (!!validators.email(values.email.trim())) {
-        form.setFieldError('email', true);
-        setDisplay({ error: 'Invalid email format.' });
-        return;
-      }
-
-      setSubmitted(true);
-
-      const localSession = getFromLocalStorage(STORAGE_NAME.AUTH.SESSION);
-
-      setCookieClient(COOKIE_NAME.AUTH.EMAIL, values.email, {
-        expiryInSeconds: SECONDS_HOUR,
-        secure: isProduction(),
-        sameSite: 'Lax',
-      });
-
-      setCookieClient(COOKIE_NAME.AUTH.LOGIN, localSession, {
-        expiryInSeconds: SECONDS_HOUR,
-        secure: isProduction(),
-        sameSite: 'Lax',
-      });
-
-      const response = await signIn(
-        {
-          values,
-          options: { action: params.action },
-        },
-        `${params.baseUrl}/api`,
-      );
-
-      const data = await response.json();
-
-      setDisplay({ ...data });
-
-      if (!data.error) {
-        // all well. otp sent to email. proceed to otp step.
-        setStep('otp');
-      }
-
+    if (error) {
+      setDisplay({ error: error.message });
       setSubmitted(false);
-    },
-
-    submitOtp: async (values: typeof form.values) => {
-      if (submitted) return;
-      if (display) setDisplay(null);
-
-      // manual validate
-      if (values.otp.length != 8) {
-        form.setFieldError('otp', true);
-        setDisplay({ error: 'OTP must be exactly 8 characters long.' });
-        return;
-      }
-
-      setSubmitted(true);
-
-      const loginCookie = getCookieClient(COOKIE_NAME.AUTH.LOGIN);
-
-      if (!loginCookie) {
-        // login cooke shouldn't be missing if otp has already been sent
-        setDisplay({ error: 'An unexpected error occured.' });
-        setSubmitted(false);
-      } else {
-        const redirect = getUrlParam(PARAM_NAME.REDIRECT) || AUTH_URLS.REDIRECT.DEFAULT;
-        const redirectUrl = encodeURIComponent(redirect as string);
-
-        const response = await signInCallback(
-          {
-            values,
-            appData: { workspaces: workspaces || undefined },
-            options: { action: params.action },
-          },
-          `${params.baseUrl}/api`,
-          redirectUrl,
-          params.baseUrl,
-        );
-
-        const data = await response.json();
-
-        setDisplay({ ...data });
-
-        if (data.error) {
-          form.setFieldValue('otp', '');
-          setSubmitted(false);
-        } else {
-          // redirect after auth
-          window.location.href = decodeURIComponent(redirectUrl);
-        }
-      }
-    },
+      return;
+    }
   };
 
-  useEffect(() => {
-    const savedEmail = getCookieClient(COOKIE_NAME.AUTH.EMAIL);
+  // Step 1: Request Email OTP (Auto-creates account if new)
+  const handleRequestOtp = async (e: React.FormEvent, options?: { resend?: boolean }) => {
+    e.preventDefault();
+    if (submitted) return;
+    setSubmitted(true);
 
-    if (savedEmail) {
-      form.setFieldValue('email', savedEmail);
+    const formValues = form.getValues();
 
-      if (step == 'otp') {
-        setDisplay({ message: 'Check your email for an OTP' });
-      }
+    if (step != 'request') setStep('request');
+
+    if (options?.resend) {
+      if (formValues.token.trim().length > 0) form.setFieldValue('token', '');
     }
-  }, []);
+
+    // manual validate
+    if (!!validators.email(formValues.email.trim())) {
+      form.setFieldError('email', true);
+      // setDisplay({ error: 'Invalid email format.' });
+      setSubmitted(false);
+      return;
+    }
+
+    setDisplay(null);
+
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email: formValues.email,
+      options: {
+        // If enable_confirmations is false in config.toml, this logs them in immediately.
+        // If true, it sends a 6-digit token to their email.
+        shouldCreateUser: true,
+      },
+    });
+
+    if (error) {
+      setDisplay({ error: error.message });
+      if (options?.resend) setStep('verify');
+    } else {
+      setDisplay({
+        message: `An OTP has been sent. Remember to check junk/spam folder.`,
+      });
+      setStep('verify');
+    }
+
+    setSubmitted(false);
+  };
+
+  // Step 2: Verify the 6-digit OTP token
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitted) return;
+    setSubmitted(true);
+
+    const formValues = form.getValues();
+
+    // manual validate
+    if (formValues.token.length != 6) {
+      form.setFieldError('token', true);
+      // setDisplay({ error: 'OTP must be exactly 8 characters long.' });
+      setSubmitted(false);
+      return;
+    }
+
+    setDisplay(null);
+
+    const { error } = await supabaseClient.auth.verifyOtp({
+      email: formValues.email,
+      token: formValues.token,
+      type: 'email',
+    });
+
+    if (error) {
+      setDisplay({ error: error.message });
+    } else {
+      const redirect = getUrlParams(URL_PARAM_NAME.REDIRECT) as string | null;
+      const redirectUrl = redirect ? decodeURIComponent(redirect) : AUTH_ROUTE.REDIRECT;
+
+      router.replace(redirectUrl);
+    }
+
+    setSubmitted(false);
+  };
 
   return {
     form,
     submitted,
-    submitOps,
     step,
+    setStep,
     display,
     setDisplay,
+    handleGoogleLogin,
+    handleRequestOtp,
+    handleVerifyOtp,
   };
 };

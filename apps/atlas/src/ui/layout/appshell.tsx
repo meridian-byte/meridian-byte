@@ -1,39 +1,28 @@
 'use client';
 
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import {
   AppShell,
-  AppShellAside,
   AppShellFooter,
   AppShellHeader,
   AppShellMain,
   AppShellNavbar,
   Center,
   ScrollArea,
-  Stack,
-  Text,
 } from '@mantine/core';
-import { useDisclosure, useMediaQuery } from '@mantine/hooks';
-import LayoutNavbarMain from './navbar/main';
-import LayoutHeaderMain from './header/main';
-import LayoutAsideMain from './aside/main';
-import LayoutFooterMain from './footer/main';
-import LayoutFooterMobile from './footer/mobile';
-import { SHELL_VALUES } from '@atlas/constants';
-import { useStoreAppShell } from '@repo/store';
-import { ScrollContext, useBreakpointFlags } from '@repo/hooks';
+// import LayoutNavbarMain from './navbar/main';
+// import LayoutHeaderMain from './header/main';
+// import LayoutAsideMain from './aside/main';
+// import LayoutFooterMain from './footer/main';
+// import LayoutFooterMobile from './footer/mobile';
+import { SHELL_VALUES } from '@atlas/constants/values';
+import { useStoreAppshell } from '@repo/store';
+import { useBreakpointFlags } from '@repo/hooks';
 import { SpinnerApp } from '@repo/ui';
-
-const BORDER_STYLE = { borderColor: 'var(--mantine-color-default-border)' } as const;
-
-const MemoLayoutHeaderMain = memo(LayoutHeaderMain);
-const MemoLayoutNavbarMain = memo(LayoutNavbarMain);
-const MemoLayoutFooterMain = memo(LayoutFooterMain);
-const MemoLayoutFooterMobile = memo(LayoutFooterMobile);
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const { ready, isMobile, isDesktop } = useBreakpointFlags();
-  const navbarActive = useStoreAppShell((s) => s.appshell?.child?.navbar);
+  const navbarActive = useStoreAppshell((s) => s.appshell?.child?.navbar);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const contextValue = useMemo(() => viewportRef, []);
@@ -84,35 +73,37 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       navbar={navbarConfig}
       footer={footerConfig}
       // Optional: uncomment to eliminate desktop main-content resize reflow during toggle
-      // transitionDuration={0}
+      transitionDuration={0}
     >
       {isMobile && (
-        <AppShellHeader style={BORDER_STYLE}>
-          <MemoLayoutHeaderMain />
+        <AppShellHeader>
+          {/* <MemoLayoutHeaderMain /> */}
+          header
         </AppShellHeader>
       )}
 
-      <AppShellNavbar style={BORDER_STYLE}>
-        <MemoLayoutNavbarMain />
+      <AppShellNavbar>
+        {/* <MemoLayoutNavbarMain /> */}
+        navbar
       </AppShellNavbar>
 
       <AppShellMain>
-        <ScrollContext.Provider value={contextValue}>
-          <ScrollArea scrollbars="y" h={scrollAreaHeight} viewportRef={contextValue}>
-            {children}
-          </ScrollArea>
-        </ScrollContext.Provider>
+        <ScrollArea scrollbars="y" h={scrollAreaHeight} viewportRef={contextValue}>
+          {children}
+        </ScrollArea>
       </AppShellMain>
 
       {isDesktop && (
-        <AppShellFooter style={BORDER_STYLE} h={SHELL_VALUES.FOOTER.HEIGHT.DESKTOP}>
-          <MemoLayoutFooterMain />
+        <AppShellFooter h={SHELL_VALUES.FOOTER.HEIGHT.DESKTOP}>
+          {/* <MemoLayoutFooterMain /> */}
+          footer
         </AppShellFooter>
       )}
 
       {isMobile && (
-        <AppShellFooter style={BORDER_STYLE} h={SHELL_VALUES.FOOTER.HEIGHT.MOBILE}>
-          <MemoLayoutFooterMobile />
+        <AppShellFooter h={SHELL_VALUES.FOOTER.HEIGHT.MOBILE}>
+          {/* <MemoLayoutFooterMobile /> */}
+          footermobile
         </AppShellFooter>
       )}
     </AppShell>
