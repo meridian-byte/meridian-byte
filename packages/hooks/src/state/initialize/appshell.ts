@@ -1,23 +1,25 @@
 'use client';
 
 import { useEffect } from 'react';
-import { getCookieClient, getFromSessionStorage, isProduction, setCookieClient } from '@repo/utils';
-import { SECONDS_WEEK, STORAGE_NAME } from '@repo/constants';
-import { useMediaQuery } from '@mantine/hooks';
+import { getFromSessionStorage, saveToSessionStorage } from '@repo/utils';
+import { STORAGE_NAME } from '@repo/constants';
 import { AppShellValue, useStoreAppshell } from '@repo/store';
+import { useBreakpointFlags } from '../../viewport';
 
-export const useAppshellInitialize = (params?: { cookie?: AppShellValue }) => {
-  const desktop = useMediaQuery('(min-width: 62em)');
+export const useAppshellInitialize = (params?: { value?: AppShellValue }) => {
+  const { ready, isDesktop } = useBreakpointFlags();
 
   const appshell = useStoreAppshell((s) => s.appshell);
   const setAppShell = useStoreAppshell((s) => s.setAppShell);
 
-  const cookie: AppShellValue = getCookieClient(STORAGE_NAME.APPSHELL);
+  const value: AppShellValue = getFromSessionStorage(STORAGE_NAME.APPSHELL);
 
   useEffect(() => {
+    if (!ready) return;
+
     // 1. Establish base defaults
-    const base = params?.cookie ??
-      cookie ?? {
+    const base = params?.value ??
+      value ?? {
         navbar: true,
         aside: false,
         child: { navbar: true, aside: false },
@@ -25,8 +27,8 @@ export const useAppshellInitialize = (params?: { cookie?: AppShellValue }) => {
 
     // 2. Apply Mobile Constraints
     const resolvedChild = {
-      navbar: desktop ? base.child.navbar : false,
-      aside: desktop ? base.child.aside : false,
+      navbar: isDesktop ? base.child.navbar : false,
+      aside: isDesktop ? base.child.aside : false,
     };
 
     const resolvedShell = {
@@ -34,27 +36,16 @@ export const useAppshellInitialize = (params?: { cookie?: AppShellValue }) => {
       child: resolvedChild,
     };
 
-    setTimeout(() => {
-      setCookieClient(STORAGE_NAME.APPSHELL, resolvedShell, {
-        expiryInSeconds: SECONDS_WEEK,
-        secure: isProduction(),
-        sameSite: 'Lax',
-      });
-    }, 100);
+    saveToSessionStorage(STORAGE_NAME.APPSHELL, resolvedShell);
 
     setAppShell(resolvedShell);
-  }, [desktop, setAppShell]);
+  }, [ready, isDesktop]);
 
-  // Sync appshell changes back to cookies
+  // Sync appshell changes back to storage
   useEffect(() => {
+    if (!ready) return;
     if (appshell === undefined) return;
 
-    setTimeout(() => {
-      setCookieClient(STORAGE_NAME.APPSHELL, appshell, {
-        expiryInSeconds: SECONDS_WEEK,
-        secure: isProduction(),
-        sameSite: 'Lax',
-      });
-    }, 100);
-  }, [appshell]);
+    saveToSessionStorage(STORAGE_NAME.APPSHELL, appshell);
+  }, [ready, appshell]);
 };

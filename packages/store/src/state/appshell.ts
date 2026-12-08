@@ -51,7 +51,7 @@ export const useStoreAppshell = create<AppShellState>((set) => ({
       return {
         appshell: {
           ...state.appshell,
-          navbar: !state.appshell?.child?.navbar,
+          navbar: !state.appshell?.navbar,
         },
       };
     });
@@ -64,7 +64,7 @@ export const useStoreAppshell = create<AppShellState>((set) => ({
       return {
         appshell: {
           ...state.appshell,
-          aside: !state.appshell?.child?.aside,
+          aside: !state.appshell?.aside,
         },
       };
     });
