@@ -3,7 +3,6 @@
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { ThemeIcon, Tooltip } from '@mantine/core';
 import { IconWifi, IconWifiOff } from '@tabler/icons-react';
-import { SHELL_VALUES } from '@atlas/constants/values';
 import { useBreakpointFlags } from '@repo/hooks';
 import { useStoreNetwork } from '@repo/store';
 
@@ -25,25 +24,17 @@ export default function NetworkStatus() {
   return (
     <Tooltip label={!isOnline ? 'Back online' : 'Working Offline'}>
       <ThemeIcon
-        size={!isDesktop ? ICON_WRAPPER_SIZE * 1.25 : sharedHeight}
+        size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
         variant="light"
         color={!isOnline ? 'yellow' : 'green'}
         display={!isOnline ? undefined : 'none'}
       >
         {!isOnline ? (
-          <IconWifiOff
-            size={!isDesktop ? ICON_SIZE * 1.25 : sharedHeight - 8}
-            stroke={ICON_STROKE_WIDTH}
-          />
+          <IconWifiOff size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25} stroke={ICON_STROKE_WIDTH} />
         ) : (
-          <IconWifi
-            size={!isDesktop ? ICON_SIZE * 1.25 : sharedHeight - 8}
-            stroke={ICON_STROKE_WIDTH}
-          />
+          <IconWifi size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25} stroke={ICON_STROKE_WIDTH} />
         )}
       </ThemeIcon>
     </Tooltip>
   );
 }
-
-const sharedHeight = SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 10;
