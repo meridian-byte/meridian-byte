@@ -12,10 +12,7 @@ export const metadata: Metadata = {
 export default function SignIn() {
   return (
     <div>
-      <Card
-        bg={{ xs: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-gray-0))' }}
-        padding={'xl'}
-      >
+      <Card bg={{ xs: 'var(--mantine-color-body)' }} padding={'xl'}>
         <Stack gap={'xl'} w={{ xs: 320 }}>
           <Group justify="center">
             <AnchorNextLink href={'/'}>

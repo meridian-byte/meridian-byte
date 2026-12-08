@@ -1,18 +1,16 @@
 'use client';
 
 import React from 'react';
-import { URL_PARAM_NAME } from '@repo/constants';
-import { getUrlParams } from '@repo/utils';
 import { Text } from '@mantine/core';
+import { useSearchParams } from 'next/navigation';
 
 export function PartialErrorAuth() {
-  const paramError = getUrlParams(URL_PARAM_NAME.ERROR);
-
-  if (!paramError) return null;
+  const searchParams = useSearchParams();
+  const message = searchParams.get('message');
 
   return (
     <div>
-      <Text fz={'sm'}>{paramError as string}</Text>
+      <Text fz={'sm'}>{(message || 'An unexpected error has occured') as string}</Text>
     </div>
   );
 }
