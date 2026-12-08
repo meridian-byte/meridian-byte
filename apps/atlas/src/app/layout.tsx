@@ -62,8 +62,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           content={DEFAULT_COLOR_SCHEME}
         /> */}
         <meta name="theme-color" content={'#b08e67'} />
-        <meta name="background-color" content={DEFAULT_COLOR_SCHEME} />
-        {/* <meta name="background-color" content={'#b08e67'} /> */}
+        {/* <meta name="background-color" content={DEFAULT_COLOR_SCHEME} /> */}
+        <meta name="background-color" content={'#b08e67'} />
 
         {/* Apple Web App Tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />

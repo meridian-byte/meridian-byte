@@ -1,3 +1,3 @@
 import { ColorScheme } from '@repo/types';
 
-export const DEFAULT_COLOR_SCHEME = ColorScheme.DARK;
+export const DEFAULT_COLOR_SCHEME = ColorScheme.AUTO;
