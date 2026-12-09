@@ -170,7 +170,7 @@ export const mantineTheme: MantineThemeOverride = {
           exitDuration: 100,
           exitDelay: 0,
         },
-        overlayProps: { backgroundOpacity: 0.5, blur: 4 },
+        overlayProps: { backgroundOpacity: 0.2, blur: 4 },
         shadow: 'xs',
       },
       styles: {
@@ -264,9 +264,11 @@ export const mantineTheme: MantineThemeOverride = {
 
     Drawer: Drawer.extend({
       defaultProps: {
+        withCloseButton: false,
         transitionProps: {
           duration: 100,
         },
+        overlayProps: { backgroundOpacity: 0.2, blur: 4 },
         styles: {
           content: {
             backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
@@ -301,7 +303,7 @@ export const mantineTheme: MantineThemeOverride = {
           exitDelay: 0,
           transition: 'fade',
         },
-        overlayProps: { backgroundOpacity: 0.5, blur: 4 },
+        overlayProps: { backgroundOpacity: 0.2, blur: 4 },
         styles: {
           content: {
             backgroundColor: 'light-dark(var(--mantine-color-body), var(--mantine-color-dark-9))',
