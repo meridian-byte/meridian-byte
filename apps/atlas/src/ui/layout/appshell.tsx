@@ -16,6 +16,7 @@ import {
 import HeaderMain from './header/main';
 import NavbarMain from './navbar/main';
 import AsideMain from './aside/main';
+import DrawerMobile from '../drawer/mobile';
 import FooterMain from './footer/main';
 import { SHELL_VALUES } from '@atlas/constants/values';
 import { useStoreAppshell } from '@repo/store';
@@ -100,9 +101,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </ScrollArea>
         </AppShellMain>
 
-        <AppShellAside bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}>
-          <AsideMain />
-        </AppShellAside>
+        {isDesktop && (
+          <AppShellAside
+            bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+          >
+            <AsideMain />
+          </AppShellAside>
+        )}
 
         {!isDesktop && (
           <AppShellFooter p={SHELL_VALUES.PADDING} bg={'transparent'}>
@@ -110,6 +115,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </AppShellFooter>
         )}
       </AppShell>
+
+      <DrawerMobile />
     </>
   );
 }

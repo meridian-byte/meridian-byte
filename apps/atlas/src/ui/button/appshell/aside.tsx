@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { IconChevronRight, IconMenu2 } from '@tabler/icons-react';
+import { IconChevronRight, IconDots, IconMenu2 } from '@tabler/icons-react';
 import { ActionIcon, Skeleton, Tooltip } from '@mantine/core';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
@@ -26,7 +26,7 @@ export default function Aside({ options }: { options?: { hideWhenOpen?: boolean 
   }
 
   const states = {
-    iconRight: !aside ? IconMenu2 : IconChevronRight,
+    iconRight: !isDesktop ? IconDots : !aside ? IconMenu2 : IconChevronRight,
   };
 
   const label = `${aside ? 'Collapse' : 'Expand'} sidebar`;
