@@ -6,22 +6,22 @@ import classes from './theme.module.css';
 export const mantineTheme: MantineThemeOverride = {
   colors: {
     pri: [
-      '#ffeae2',
-      '#fbc7b9',
-      '#f2a58d',
-      '#eb8261',
-      '#e45e35', // src: 4
-      '#ca451b',
-      '#9e3414',
-      '#71250d',
-      '#461505',
-      '#1e0400',
+      '#fef4e8',
+      '#f2e7dc',
+      '#decebc',
+      '#cbb399',
+      '#ba9c7b',
+      '#b08e67',
+      '#ac865c', // src (6)
+      '#97734b',
+      '#876640',
+      '#775732',
     ],
   },
 
   primaryColor: 'pri',
   defaultRadius: 'md',
-  primaryShade: { light: 4, dark: 4 },
+  primaryShade: { light: 4, dark: 6 },
   luminanceThreshold: 0.3,
   cursorType: 'pointer',
   activeClassName: classes.active,
@@ -29,7 +29,6 @@ export const mantineTheme: MantineThemeOverride = {
   headings: { fontFamily: 'var(--font-default-heading)' },
   fontFamily: 'var(--font-default)',
   fontFamilyMonospace: 'var(--font-default-mono)',
-  fontWeights: { medium: '500' },
 
   components: {
     Text: Text.extend({
