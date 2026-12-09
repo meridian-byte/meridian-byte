@@ -3,6 +3,7 @@
 import React from 'react';
 import {
   AppShell,
+  AppShellAside,
   AppShellFooter,
   AppShellHeader,
   AppShellMain,
@@ -14,6 +15,7 @@ import {
 } from '@mantine/core';
 import HeaderMain from './header/main';
 import NavbarMain from './navbar/main';
+import AsideMain from './aside/main';
 import FooterMain from './footer/main';
 import { SHELL_VALUES } from '@atlas/constants/values';
 import { useStoreAppshell } from '@repo/store';
@@ -22,11 +24,13 @@ import { SpinnerApp } from '@repo/ui';
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const navbarActive = useStoreAppshell((s) => s.appshell?.navbar);
+  const asideActive = useStoreAppshell((s) => s.appshell?.aside);
 
   const { ready, isDesktop } = useBreakpointFlags();
 
   const resize = useAppShellResize({
     navbar: { min: 260, max: 320 },
+    aside: { min: 260, max: 320 },
   });
 
   if (!ready) {
@@ -68,11 +72,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           breakpoint: 'md',
           collapsed: { mobile: !navbarActive, desktop: !navbarActive },
         }}
+        aside={{
+          width: {
+            md: SHELL_VALUES.ASIDE.WIDTH.DESKTOP,
+            lg: SHELL_VALUES.ASIDE.WIDTH.DESKTOP_LG,
+          },
+          breakpoint: 'md',
+          collapsed: { mobile: !asideActive, desktop: !asideActive },
+        }}
         layout="alt"
         padding={0}
         resize={resize}
         transitionDuration={100}
-        // withBorder={false}
+        withBorder={false}
       >
         <AppShellHeader p={SHELL_VALUES.PADDING}>
           <HeaderMain />
@@ -87,6 +99,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <Box p={SHELL_VALUES.PADDING}>{children}</Box>
           </ScrollArea>
         </AppShellMain>
+
+        <AppShellAside bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}>
+          <AsideMain />
+        </AppShellAside>
 
         {!isDesktop && (
           <AppShellFooter p={SHELL_VALUES.PADDING} bg={'transparent'}>

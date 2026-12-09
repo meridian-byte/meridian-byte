@@ -6,6 +6,7 @@ import {
   ActionIcon,
   Box,
   Divider,
+  Flex,
   Group,
   ScrollArea,
   Skeleton,
@@ -28,7 +29,9 @@ export default function NavbarMain() {
 
   return (
     <>
-      <Group
+      <Flex
+        direction={'row'}
+        align={'center'}
         justify="space-between"
         px={SHELL_VALUES.PADDING}
         mih={{
@@ -49,13 +52,11 @@ export default function NavbarMain() {
 
           <AvatarSession />
         </Group>
-      </Group>
+      </Flex>
 
-      {isDesktop && (
-        <Box px={SHELL_VALUES.PADDING}>
-          <Divider />
-        </Box>
-      )}
+      <Box px={SHELL_VALUES.PADDING}>
+        <Divider />
+      </Box>
 
       <Stack p={SHELL_VALUES.PADDING}>
         {isDesktop && (
@@ -69,8 +70,6 @@ export default function NavbarMain() {
             </Box>
           </Stack>
         )}
-
-        {!isDesktop && <Divider />}
 
         <Stack gap={'xs'}>
           <Title order={2} fz={'sm'}>

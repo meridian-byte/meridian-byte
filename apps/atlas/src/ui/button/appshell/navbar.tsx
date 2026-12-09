@@ -29,7 +29,7 @@ export default function Navbar({ options }: { options?: { hideWhenOpen?: boolean
     iconLeft: !navbar ? IconMenu2 : IconChevronLeft,
   };
 
-  const label = `${navbar ? 'Collapse' : 'Expand'} Navbar`;
+  const label = `${navbar ? 'Collapse' : 'Expand'} bavbar`;
 
   return (
     <Tooltip label={label}>
@@ -39,7 +39,7 @@ export default function Navbar({ options }: { options?: { hideWhenOpen?: boolean
         aria-label={label}
         size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
         onClick={navbarToggle}
-        display={!options?.hideWhenOpen ? undefined : navbar ? 'none' : undefined}
+        opacity={!options?.hideWhenOpen ? undefined : navbar ? 0 : 1}
       >
         <states.iconLeft
           size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
