@@ -1,14 +1,12 @@
 import React from 'react';
-// import ModalCrudTaskList from '../modal/crud/task-list';
-// import ModalCrudTask from '../modal/crud/task';
+import ModalCrudTaskList from '@atlas/ui/modal/crud/task-list';
 
 export default async function LayoutStride({ children }: { children: React.ReactNode }) {
   return (
     <>
       <>{children}</>
 
-      {/* <ModalCrudTaskList /> */}
-      {/* <ModalCrudTask /> */}
+      <ModalCrudTaskList />
     </>
   );
 }

@@ -22,6 +22,9 @@ export const URL_PARAM_NAME = {
     GROUP_BY: 'groupBy',
     FILTER_PRICE: 'filterPrice',
   },
+  APP: {
+    TASK_LIST: 'taskList',
+  },
 };
 
 export const BUCKET_NAME = {

@@ -9,6 +9,8 @@ import {
 
 export const APP_NAME = 'Atlas';
 
+export const APP_SUBNAMES = { STRIDE: 'stride' };
+
 export const APP_DESC = `${APP_NAME} offers a delightful dining experience with fresh, locally sourced ingredients and authentic [Cuisine Type] dishes. Reserve your table or order online today!`;
 
 export const PHONES = {

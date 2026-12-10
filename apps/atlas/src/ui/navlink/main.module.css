@@ -1,0 +1,24 @@
+.root {
+  padding: 5px 10px;
+  /* background-color: transparent; */
+  transition: 0.2s all color;
+
+  &[data-active] {
+    .label {
+      color: var(--mantine-color-white);
+    }
+  }
+}
+
+.root:hover {
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
+
+  &[data-active] {
+    background-color: light-dark(var(--mantine-color-pri-5), var(--mantine-color-pri-7));
+  }
+}
+
+.label {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
