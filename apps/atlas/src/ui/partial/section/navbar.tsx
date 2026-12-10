@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { APP_SUBNAMES } from '@atlas/constants/app';
+import { APP_SUBNAMES, DEFAULT_NAME } from '@atlas/constants/app';
 import {
   ActionIcon,
   Box,
@@ -24,17 +24,13 @@ import {
   IconPlusFilled,
   IconX,
 } from '@tabler/icons-react';
-import {
-  ICON_SIZE,
-  ICON_STROKE_WIDTH,
-  ICON_WRAPPER_SIZE,
-  SECTION_SPACING,
-  URL_PARAM_NAME,
-} from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from '@repo/constants';
+import { URL_PARAM_NAME } from '@atlas/constants/app';
 import { useBreakpointFlags, useUrlParams } from '@repo/hooks';
 import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import NavlinkMain from '@atlas/ui/navlink/main';
 import ContextTaskList from '@atlas/ui/menu/context/task-list';
+import { capitalizeWords } from '@repo/utils';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -50,18 +46,18 @@ export default function Navbar() {
 
 const strideLinks = [
   {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'inbox'}`,
-    label: 'Inbox',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.INBOX}`,
+    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.INBOX),
     icon: IconInboxFilled,
   },
   {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'today'}`,
-    label: 'Today',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.TODAY}`,
+    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.TODAY),
     icon: IconCalendarFilled,
   },
   {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'upcoming'}`,
-    label: 'Upcoming',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.UPCOMING}`,
+    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.UPCOMING),
     icon: IconCalendarEventFilled,
   },
 ];

@@ -1,6 +1,6 @@
 'use client';
 
-import { URL_PARAM_NAME } from '@repo/constants';
+import { URL_PARAM_NAME } from '@atlas/constants/app';
 import { removeUrlParams, setUrlParams } from '@repo/utils';
 import { useSearchParams } from 'next/navigation';
 

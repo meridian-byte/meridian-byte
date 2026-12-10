@@ -15,6 +15,21 @@ export const APP_SUBNAMES = {
   PAVE: 'pave',
 };
 
+export const URL_PARAM_NAME = {
+  APP: {
+    TASK_LIST: 'taskList',
+  },
+};
+
+export const DEFAULT_NAME = {
+  TASK_LIST: {
+    INBOX: 'inbox',
+    TODAY: 'today',
+    UPCOMING: 'upcoming',
+    OVERDUE: 'overdue',
+  },
+};
+
 export const APP_DESC = `${APP_NAME} offers a delightful dining experience with fresh, locally sourced ingredients and authentic [Cuisine Type] dishes. Reserve your table or order online today!`;
 
 export const PHONES = {
