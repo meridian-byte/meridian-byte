@@ -1,0 +1,6 @@
+-- supabase/migrations/20261024000000_init_app_schemas.sql
+
+CREATE SCHEMA IF NOT EXISTS meridianbyte;
+CREATE SCHEMA IF NOT EXISTS web;
+CREATE SCHEMA IF NOT EXISTS cms_web;
+CREATE SCHEMA IF NOT EXISTS atlas;

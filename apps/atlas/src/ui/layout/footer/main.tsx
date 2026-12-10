@@ -1,66 +1,98 @@
 'use client';
 
 import React from 'react';
-import { ActionIcon, AppShellSection, Divider, Group, ScrollArea } from '@mantine/core';
-import { SHELL_VALUES } from '@atlas/constants';
-import { ICON_SIZE, ICON_STROKE_WIDTH } from '@repo/constants';
-import { IconBell, IconSettings } from '@tabler/icons-react';
-import ButtonAppshellNavbar from '@atlas/ui/button/appshell/navbar';
-import ButtonAppshellAside from '@atlas/ui/button/appshell/aside';
-import ButtonFullscreen from '@atlas/ui/button/fullscreen';
-import IndicatorTheme from '@atlas/ui/indicator/theme';
-import IndicatorNetworkStatus from '@atlas/ui/indicator/network-status';
-import { useStoreSyncStatus } from '@repo/store';
-import { Box } from '@mantine/core';
+import { ActionIcon, Divider, Group, Tooltip } from '@mantine/core';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
+import {
+  IconCalendarFilled,
+  IconCircleCheckFilled,
+  IconDots,
+  IconFileFilled,
+  IconHomeFilled,
+} from '@tabler/icons-react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useBreakpointFlags } from '@repo/hooks';
 
-export default function Main() {
-  const { ready, isMobile, isDesktop } = useBreakpointFlags();
-  const syncStatus = useStoreSyncStatus((s) => s.syncStatus);
-  const sharedHeight = SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 10;
+export default function FooterMain() {
+  const { ready, isDesktop } = useBreakpointFlags();
+
+  const pathname = usePathname();
+  const router = useRouter();
+
+  if (!ready) {
+    return null;
+  }
 
   return (
-    <Group justify={'space-between'}>
-      <Group
-        grow
-        preventGrowOverflow={false}
-        gap={4}
-        w={SHELL_VALUES.NAVBAR.WIDTH}
-        style={{ borderRight: '1px solid var(--mantine-color-default-border)' }}
-        p={5}
-      >
-        <ButtonAppshellNavbar />
-
+    <Group justify={isDesktop ? 'start' : 'center'} gap={isDesktop ? 5 : 'md'}>
+      <Tooltip label={'Home'}>
         <ActionIcon
-          size={sharedHeight}
-          color="gray"
-          variant="subtle"
-          disabled
-          display={ready ? undefined : 'none'}
+          size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
+          variant={'light'}
+          color={'gray'}
+          onClick={() => {
+            if (pathname != '/') {
+              router.push('/');
+            }
+          }}
         >
-          <IconSettings size={sharedHeight - 8} stroke={ICON_STROKE_WIDTH} />
+          <IconHomeFilled
+            size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.5}
+            stroke={ICON_STROKE_WIDTH}
+          />
         </ActionIcon>
+      </Tooltip>
 
-        <ButtonFullscreen />
+      <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="xs" />
 
-        <IndicatorTheme />
+      {appLinks.map((li) => {
+        const active = pathname.includes(li.link);
 
-        <IndicatorNetworkStatus props={{ syncStatus }} />
+        return (
+          <Tooltip key={li.link} label={li.label}>
+            <ActionIcon
+              size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
+              variant={active ? 'filled' : 'light'}
+              color={active ? 'pri' : 'gray'}
+              onClick={() => {
+                if (!active) {
+                  router.push(li.link);
+                }
+              }}
+            >
+              <li.icon size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.5} stroke={ICON_STROKE_WIDTH} />
+            </ActionIcon>
+          </Tooltip>
+        );
+      })}
 
+      <Tooltip label={'More'}>
         <ActionIcon
-          size={sharedHeight}
-          color="gray"
-          variant="subtle"
-          disabled
-          display={ready ? undefined : 'none'}
+          size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
+          variant={'light'}
+          color={'gray'}
         >
-          <IconBell size={sharedHeight - 8} stroke={ICON_STROKE_WIDTH} />
+          <IconDots size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.5} stroke={ICON_STROKE_WIDTH} />
         </ActionIcon>
-      </Group>
-
-      {/* <Group justify="end" gap={4} p={5}>
-        <ButtonAppshellAside options={{ hideWhenClosed: true }} />
-      </Group> */}
+      </Tooltip>
     </Group>
   );
 }
+
+const appLinks = [
+  {
+    link: '/stride',
+    label: 'Stride',
+    icon: IconCircleCheckFilled,
+  },
+  {
+    link: '/jot',
+    label: 'Jot',
+    icon: IconFileFilled,
+  },
+  {
+    link: '/pave',
+    label: 'Pave',
+    icon: IconCalendarFilled,
+  },
+];

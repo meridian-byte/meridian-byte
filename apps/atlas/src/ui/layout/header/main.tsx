@@ -1,39 +1,41 @@
 'use client';
 
 import React from 'react';
-import { ActionIcon, Group } from '@mantine/core';
 import ButtonAppshellNavbar from '@atlas/ui/button/appshell/navbar';
-import ButtonFullscreen from '@atlas/ui/button/fullscreen';
-import IndicatorTheme from '@atlas/ui/indicator/theme';
-import IndicatorNetworkStatus from '@atlas/ui/indicator/network-status';
-import { useStoreSyncStatus } from '@repo/store';
-import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { IconBell, IconSettings } from '@tabler/icons-react';
+import ButtonAppshellAside from '@atlas/ui/button/appshell/aside';
+import { Group, SimpleGrid, Title } from '@mantine/core';
+import { usePathname } from 'next/navigation';
+import { capitalizeWords } from '@repo/utils';
 
-export default function Main() {
-  const syncStatus = useStoreSyncStatus((s) => s.syncStatus);
+export default function HeaderMain() {
+  const pathname = usePathname();
+  const firstSegment = getFirstSegment(pathname);
+  const resolvedTitle = pathname == '/' ? 'Atlas' : capitalizeWords(firstSegment || '');
 
   return (
-    <Group h={'100%'} px={'xs'} justify="space-between">
+    <SimpleGrid cols={3} mih={31.2}>
       <Group>
-        <ButtonAppshellNavbar />
+        <ButtonAppshellNavbar options={{ hideWhenOpen: true }} />
       </Group>
 
-      <Group justify="end" gap={5}>
-        <IndicatorNetworkStatus props={{ syncStatus }} />
-
-        <ActionIcon size={ICON_WRAPPER_SIZE * 1.25} color="gray" variant="subtle" disabled>
-          <IconBell size={ICON_SIZE * 1.25} stroke={ICON_STROKE_WIDTH} />
-        </ActionIcon>
-
-        <IndicatorTheme />
-
-        <ActionIcon size={ICON_WRAPPER_SIZE * 1.25} color="gray" variant="subtle" disabled>
-          <IconSettings size={ICON_SIZE * 1.25} stroke={ICON_STROKE_WIDTH} />
-        </ActionIcon>
-
-        <ButtonFullscreen />
+      <Group justify="center">
+        {resolvedTitle && (
+          <Title order={1} fz={'md'} ta={'center'}>
+            {resolvedTitle}
+          </Title>
+        )}
       </Group>
-    </Group>
+
+      <Group justify="end">
+        <ButtonAppshellAside options={{ hideWhenOpen: true }} />
+      </Group>
+    </SimpleGrid>
   );
+}
+
+function getFirstSegment(pathname: string | null | undefined): string | null {
+  if (!pathname) return null;
+
+  const [firstSegment] = pathname.split('/').filter(Boolean);
+  return firstSegment ?? null;
 }

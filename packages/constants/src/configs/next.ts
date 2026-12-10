@@ -1,11 +1,18 @@
-import { NextConfig } from 'next';
+export const next = {
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 
-export const next: NextConfig = {
-  /* config options here */
   images: {
     qualities: [25, 50, 75, 100],
     unoptimized: true,
     dangerouslyAllowSVG: true,
+    localPatterns: [
+      {
+        pathname: '/api/media/file/**',
+      },
+    ],
     remotePatterns: [
       {
         protocol: 'https',

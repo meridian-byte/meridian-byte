@@ -1,13 +1,12 @@
 import React from 'react';
+import { Center } from '@mantine/core';
+import { APP_NAME } from '@atlas/constants/app';
+import { Metadata } from 'next';
 
-export default async function LayoutAuth({
-  children, // will be a page or nested layout
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <main>{children}</main>
-    </div>
-  );
+export const metadata: Metadata = {
+  title: { default: 'Auth', template: `%s - Auth - ${APP_NAME}` },
+};
+
+export default function LayoutAuth({ children }: { children: React.ReactNode }) {
+  return <Center className="h-screen">{children}</Center>;
 }

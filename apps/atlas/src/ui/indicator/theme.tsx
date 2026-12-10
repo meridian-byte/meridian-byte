@@ -1,33 +1,21 @@
 'use client';
 
-import React, { startTransition, useEffect, useState } from 'react';
+import React, { startTransition } from 'react';
 import {
   ActionIcon,
-  Group,
   MantineColorScheme,
-  Skeleton,
   Stack,
-  Text,
   Tooltip,
   useMantineColorScheme,
 } from '@mantine/core';
 import { ColorScheme } from '@repo/types';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
-import { capitalizeWord, capitalizeWords } from '@repo/utils';
-import { SHELL_VALUES } from '@atlas/constants';
-
+import { capitalizeWords } from '@repo/utils';
 import { useBreakpointFlags } from '@repo/hooks';
 
 export default function Theme() {
-  const { ready, isMobile, isDesktop } = useBreakpointFlags();
-
-  const [mounted, setMounted] = useState(false);
-
-  // Ensure this only runs on the client
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const { ready, isDesktop } = useBreakpointFlags();
 
   const { colorScheme, setColorScheme } = useMantineColorScheme({
     keepTransitions: false,
@@ -53,16 +41,6 @@ export default function Theme() {
     return null;
   }
 
-  if (!mounted) {
-    return (
-      <Skeleton
-        maw={`${100 / 6}%`}
-        miw={!isDesktop ? ICON_WRAPPER_SIZE * 1.25 : undefined}
-        h={!isDesktop ? ICON_WRAPPER_SIZE * 1.25 : sharedHeight}
-      />
-    );
-  }
-
   return (
     <Tooltip
       label={
@@ -74,7 +52,7 @@ export default function Theme() {
     >
       <ActionIcon
         variant={'subtle'}
-        size={!isDesktop ? ICON_WRAPPER_SIZE * 1.25 : sharedHeight}
+        size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
         color="gray"
         onClick={() => {
           startTransition(() => {
@@ -83,12 +61,10 @@ export default function Theme() {
         }}
       >
         <buttonProps.icon
-          size={!isDesktop ? ICON_SIZE * 1.25 : sharedHeight - 8}
+          size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
           stroke={ICON_STROKE_WIDTH}
         />
       </ActionIcon>
     </Tooltip>
   );
 }
-
-const sharedHeight = SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 10;

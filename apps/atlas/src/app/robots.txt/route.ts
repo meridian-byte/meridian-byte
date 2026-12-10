@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getBaseUrl } from '@repo/constants';
+import { BASE_URL } from '@repo/constants';
 
 export const dynamic = 'force-static';
 
@@ -8,7 +8,7 @@ export async function GET() {
 User-agent: *
 Disallow: /
 
-Sitemap: ${(await getBaseUrl()).ATLAS}/sitemap.xml
+Sitemap: ${BASE_URL.ATLAS}/sitemap.xml
   `.trim();
 
   return new NextResponse(content, {

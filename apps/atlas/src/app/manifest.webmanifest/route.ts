@@ -1,34 +1,26 @@
-import { AUTH_URLS } from '@repo/constants';
-import { APP_DESC, APP_NAME } from '@repo/constants';
-import { getOSTheme, linkify } from '@repo/utils';
-import { getCookieServer } from '@repo/utils';
-import { COOKIE_NAME } from '@repo/constants';
-import { DEFAULT_COLOR_SCHEME } from '@repo/constants';
-import { ColorScheme } from '@repo/types';
-import { MantineColorScheme } from '@mantine/core';
+import { linkify } from '@repo/utils';
+import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
+import { APP_DESC, APP_NAME } from '@atlas/constants/app';
+import { AUTH_ROUTE } from '@repo/constants';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const theme = await getCookieServer(COOKIE_NAME.COLOR_SCHEME);
-  const resolvedTheme = (theme ||
-    getOSTheme(DEFAULT_COLOR_SCHEME, { inServer: true })) as MantineColorScheme;
-
   const manifest = {
-    id: linkify(APP_NAME.ATLAS),
-    name: APP_NAME.ATLAS,
-    short_name: APP_NAME.ATLAS,
-    description: APP_DESC.WEB,
+    id: linkify(APP_NAME),
+    name: APP_NAME,
+    short_name: APP_NAME,
+    description: APP_DESC,
     lang: 'en',
     dir: 'ltr',
     scope: '/',
-    start_url: AUTH_URLS.REDIRECT.DEFAULT,
+    start_url: AUTH_ROUTE.REDIRECT,
     display: 'standalone',
     display_override: ['window-controls-overlay', 'standalone'],
-    // theme_color: resolvedTheme == ColorScheme.LIGHT ? '#ffffff' : '#000000',
+    // theme_color: DEFAULT_COLOR_SCHEME,
     theme_color: '#b08e67',
-    background_color: resolvedTheme == ColorScheme.LIGHT ? '#ffffff' : '#000000',
-    // background_color: '#b08e67',
+    // background_color: DEFAULT_COLOR_SCHEME,
+    background_color: '#b08e67',
     orientation: 'portrait-primary',
     categories: ['productivity'],
     prefer_related_applications: false,

@@ -1,12 +1,17 @@
 import React from 'react';
+import { mantineTheme } from '@atlas/theme';
 import { getAppResolver } from '@atlas/resolver';
-import { getAppTheme } from '@repo/constants';
-import { PartialLoadingMain, ProviderMantine } from '@repo/ui';
+import { PartialLoadingPage, ProviderMantine } from '@repo/ui';
+import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
 
 export default function Loading() {
   return (
-    <ProviderMantine theme={getAppTheme} cssVariablesResolver={getAppResolver}>
-      <PartialLoadingMain />
+    <ProviderMantine
+      theme={mantineTheme}
+      defaultColorScheme={DEFAULT_COLOR_SCHEME}
+      cssVariablesResolver={getAppResolver}
+    >
+      <PartialLoadingPage />
     </ProviderMantine>
   );
 }

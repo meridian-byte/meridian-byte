@@ -1,0 +1,13 @@
+import { ICON_WRAPPER_SIZE } from '@repo/constants';
+
+export const SHELL_VALUES = {
+  PADDING: 10,
+  HEADER: {
+    HEIGHT: { DESKTOP: ICON_WRAPPER_SIZE + 20, MOBILE: ICON_WRAPPER_SIZE * 1.25 + 20 },
+  },
+  NAVBAR: { WIDTH: { DESKTOP: 280, DESKTOP_LG: 280 } },
+  ASIDE: { WIDTH: { DESKTOP: 280, DESKTOP_LG: 280 } },
+  FOOTER: {
+    HEIGHT: { MOBILE: ICON_WRAPPER_SIZE * 1.5 + 20, DESKTOP: 0 },
+  },
+};

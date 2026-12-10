@@ -1,6 +1,6 @@
 'use client';
 
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import {
   AppShell,
   AppShellAside,
@@ -8,66 +8,31 @@ import {
   AppShellHeader,
   AppShellMain,
   AppShellNavbar,
+  Box,
   Center,
   ScrollArea,
-  Stack,
-  Text,
+  useAppShellResize,
 } from '@mantine/core';
-import { useDisclosure, useMediaQuery } from '@mantine/hooks';
-import LayoutNavbarMain from './navbar/main';
-import LayoutHeaderMain from './header/main';
-import LayoutAsideMain from './aside/main';
-import LayoutFooterMain from './footer/main';
-import LayoutFooterMobile from './footer/mobile';
-import { SHELL_VALUES } from '@atlas/constants';
-import { useStoreAppShell } from '@repo/store';
-import { ScrollContext, useBreakpointFlags } from '@repo/hooks';
+import HeaderMain from './header/main';
+import NavbarMain from './navbar/main';
+import AsideMain from './aside/main';
+import DrawerMobile from '../drawer/mobile';
+import FooterMain from './footer/main';
+import { SHELL_VALUES } from '@atlas/constants/values';
+import { useStoreAppshell } from '@repo/store';
+import { useBreakpointFlags } from '@repo/hooks';
 import { SpinnerApp } from '@repo/ui';
 
-const BORDER_STYLE = { borderColor: 'var(--mantine-color-default-border)' } as const;
-
-const MemoLayoutHeaderMain = memo(LayoutHeaderMain);
-const MemoLayoutNavbarMain = memo(LayoutNavbarMain);
-const MemoLayoutFooterMain = memo(LayoutFooterMain);
-const MemoLayoutFooterMobile = memo(LayoutFooterMobile);
-
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const { ready, isMobile, isDesktop } = useBreakpointFlags();
-  const navbarActive = useStoreAppShell((s) => s.appshell?.child?.navbar);
+  const navbarActive = useStoreAppshell((s) => s.appshell?.navbar);
+  const asideActive = !!useStoreAppshell((s) => s.appshell?.aside); // !! to turn to boolean
 
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const contextValue = useMemo(() => viewportRef, []);
+  const { ready, isDesktop } = useBreakpointFlags();
 
-  const headerConfig = useMemo(
-    () =>
-      isDesktop
-        ? undefined
-        : {
-            height: SHELL_VALUES.HEADER.HEIGHT.MOBILE,
-            collapsed: false,
-          },
-    [isDesktop],
-  );
-
-  const navbarConfig = useMemo(
-    () => ({
-      width: SHELL_VALUES.NAVBAR.WIDTH,
-      breakpoint: 'md',
-      collapsed: { mobile: !navbarActive, desktop: !navbarActive },
-    }),
-    [navbarActive],
-  );
-
-  const footerConfig = useMemo(
-    () => ({
-      height: isDesktop ? SHELL_VALUES.FOOTER.HEIGHT.DESKTOP : SHELL_VALUES.FOOTER.HEIGHT.MOBILE,
-    }),
-    [isDesktop],
-  );
-
-  const scrollAreaHeight = isDesktop
-    ? `calc(100vh - ${SHELL_VALUES.FOOTER.HEIGHT.DESKTOP}px)`
-    : `calc(100vh - ${SHELL_VALUES.HEADER.HEIGHT.MOBILE + SHELL_VALUES.FOOTER.HEIGHT.MOBILE}px)`;
+  const resize = useAppShellResize({
+    navbar: { min: 260, max: 320 },
+    aside: { min: 260, max: 320 },
+  });
 
   if (!ready) {
     return (
@@ -77,44 +42,81 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const scrollAreaHeight = isDesktop
+    ? `calc(100vh - ${SHELL_VALUES.HEADER.HEIGHT.DESKTOP + SHELL_VALUES.FOOTER.HEIGHT.DESKTOP}px)`
+    : `calc(100vh - ${SHELL_VALUES.HEADER.HEIGHT.MOBILE + SHELL_VALUES.FOOTER.HEIGHT.MOBILE}px)`;
+
   return (
-    <AppShell
-      padding={0}
-      header={headerConfig}
-      navbar={navbarConfig}
-      footer={footerConfig}
-      // Optional: uncomment to eliminate desktop main-content resize reflow during toggle
-      // transitionDuration={0}
-    >
-      {isMobile && (
-        <AppShellHeader style={BORDER_STYLE}>
-          <MemoLayoutHeaderMain />
+    <>
+      <AppShell
+        header={{
+          height: {
+            base: SHELL_VALUES.HEADER.HEIGHT.MOBILE,
+            md: SHELL_VALUES.HEADER.HEIGHT.DESKTOP,
+          },
+        }}
+        footer={
+          isDesktop
+            ? undefined
+            : {
+                height: {
+                  base: SHELL_VALUES.FOOTER.HEIGHT.MOBILE,
+                  md: SHELL_VALUES.FOOTER.HEIGHT.DESKTOP,
+                },
+              }
+        }
+        navbar={{
+          width: {
+            md: SHELL_VALUES.NAVBAR.WIDTH.DESKTOP,
+            lg: SHELL_VALUES.NAVBAR.WIDTH.DESKTOP_LG,
+          },
+          breakpoint: 'md',
+          collapsed: { mobile: !navbarActive, desktop: !navbarActive },
+        }}
+        aside={{
+          width: {
+            md: SHELL_VALUES.ASIDE.WIDTH.DESKTOP,
+            lg: SHELL_VALUES.ASIDE.WIDTH.DESKTOP_LG,
+          },
+          breakpoint: 'md',
+          collapsed: { mobile: !asideActive, desktop: !asideActive },
+        }}
+        layout="alt"
+        padding={0}
+        resize={resize}
+        transitionDuration={100}
+        withBorder={false}
+      >
+        <AppShellHeader p={SHELL_VALUES.PADDING}>
+          <HeaderMain />
         </AppShellHeader>
-      )}
 
-      <AppShellNavbar style={BORDER_STYLE}>
-        <MemoLayoutNavbarMain />
-      </AppShellNavbar>
+        <AppShellNavbar bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}>
+          <NavbarMain />
+        </AppShellNavbar>
 
-      <AppShellMain>
-        <ScrollContext.Provider value={contextValue}>
-          <ScrollArea scrollbars="y" h={scrollAreaHeight} viewportRef={contextValue}>
-            {children}
+        <AppShellMain>
+          <ScrollArea scrollbars="y" h={scrollAreaHeight}>
+            <Box p={SHELL_VALUES.PADDING}>{children}</Box>
           </ScrollArea>
-        </ScrollContext.Provider>
-      </AppShellMain>
+        </AppShellMain>
 
-      {isDesktop && (
-        <AppShellFooter style={BORDER_STYLE} h={SHELL_VALUES.FOOTER.HEIGHT.DESKTOP}>
-          <MemoLayoutFooterMain />
-        </AppShellFooter>
-      )}
+        {isDesktop && (
+          <AppShellAside
+            bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+          >
+            <AsideMain />
+          </AppShellAside>
+        )}
 
-      {isMobile && (
-        <AppShellFooter style={BORDER_STYLE} h={SHELL_VALUES.FOOTER.HEIGHT.MOBILE}>
-          <MemoLayoutFooterMobile />
-        </AppShellFooter>
-      )}
-    </AppShell>
+        {!isDesktop && (
+          <AppShellFooter p={SHELL_VALUES.PADDING} bg={'transparent'}>
+            <FooterMain />
+          </AppShellFooter>
+        )}
+      </AppShell>
+
+      <DrawerMobile />
+    </>
   );
 }

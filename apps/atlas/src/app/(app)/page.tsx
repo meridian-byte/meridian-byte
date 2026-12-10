@@ -1,6 +1,10 @@
 import React from 'react';
-import MainApp from '@atlas/ui/layout/main/app';
+import PageHome from '@atlas/ui/partial/page/home';
 
 export default function Home() {
-  return <MainApp />;
+  return (
+    <>
+      <PageHome />
+    </>
+  );
 }

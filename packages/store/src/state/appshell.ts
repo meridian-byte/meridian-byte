@@ -1,81 +1,134 @@
 import { create } from 'zustand';
-import { AppShell } from '@repo/types';
-import { isProduction, setCookieClient } from '@repo/utils';
-import { COOKIE_NAME, SECONDS_WEEK } from '@repo/constants';
+
+export type AppShellChild = {
+  navbar: boolean;
+  aside: string;
+};
+
+export type AppShell = AppShellChild & {
+  child: AppShellChild;
+};
 
 export type AppShellValue = AppShell | null | undefined;
 
 interface AppShellState {
   appshell: AppShellValue;
-  toggleNavbarChild: () => void;
-  toggleAsideChild: () => void;
   setAppShell: (data: AppShellValue) => void;
   clearAppShell: () => void;
+
+  toggleNavbar: () => void;
+  toggleNavbarChild: () => void;
+
+  openAside: (v: string) => void;
+  closeAside: () => void;
+  openAsideChild: (v: string) => void;
+  closeAsideChild: () => void;
 }
 
-export const useStoreAppShell = create<AppShellState>((set) => ({
+/**
+ * add sync to client storage for toogles
+ *
+ */
+
+export const useStoreAppshell = create<AppShellState>((set) => ({
   appshell: undefined,
 
-  toggleNavbarChild: () => {
-    set((state) => {
-      if (!state.appshell) return state;
-
-      const nextAppShell: AppShellValue = {
-        ...state.appshell,
-        child: {
-          ...state.appshell.child,
-          navbar: !state.appshell.child?.navbar,
-        },
-      };
-
-      persistAppShellCookie(nextAppShell);
-      return { appshell: nextAppShell };
-    });
-  },
-
-  toggleAsideChild: () => {
-    set((state) => {
-      if (!state.appshell) return state;
-
-      const nextAppShell: AppShellValue = {
-        ...state.appshell,
-        child: {
-          ...state.appshell.child,
-          aside: !state.appshell.child?.aside,
-        },
-      };
-
-      persistAppShellCookie(nextAppShell);
-      return { appshell: nextAppShell };
-    });
-  },
-
   setAppShell: (data) => {
-    set(() => {
-      persistAppShellCookie(data);
+    set((state) => {
       return { appshell: data };
     });
   },
 
   clearAppShell: () => {
     set(() => {
-      persistAppShellCookie(null);
       return { appshell: null };
     });
   },
+
+  toggleNavbar: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          navbar: !state.appshell?.navbar,
+        },
+      };
+    });
+  },
+
+  openAside: (v) => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          aside: v,
+        },
+      };
+    });
+  },
+
+  closeAside: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          aside: '',
+        },
+      };
+    });
+  },
+
+  toggleNavbarChild: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          child: {
+            ...state.appshell.child,
+            navbar: !state.appshell?.child?.navbar,
+          },
+        },
+      };
+    });
+  },
+
+  openAsideChild: (v) => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          child: {
+            ...state.appshell.child,
+            aside: v,
+          },
+        },
+      };
+    });
+  },
+
+  closeAsideChild: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          child: {
+            ...state.appshell.child,
+            aside: '',
+          },
+        },
+      };
+    });
+  },
 }));
-
-const persistAppShellCookie = (value: AppShellValue | null) => {
-  if (typeof window === 'undefined') return;
-
-  if (!value) {
-    // or deleteCookieClient if you have one
-    return;
-  }
-
-  setCookieClient(COOKIE_NAME.APP_SHELL, value, {
-    expiryInSeconds: SECONDS_WEEK,
-    secure: isProduction(),
-    sameSite: 'Lax',
-  });
-};

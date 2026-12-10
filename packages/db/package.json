@@ -13,8 +13,10 @@
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "generate": "prisma generate",
-    "migrate:dev": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy",
+    "migrate-create": "node scripts/create-migration.js",
+    "migrate-dev": "prisma migrate dev",
+    "migrate-deploy": "prisma migrate deploy",
+    "migrate-reset": "prisma migrate reset",
     "push": "prisma db push",
     "studio": "prisma studio",
     "seed": "prisma db src/seed.ts"
