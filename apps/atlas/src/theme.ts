@@ -29,9 +29,9 @@ export const mantineTheme: MantineThemeOverride = {
       '#f2e7dc',
       '#decebc',
       '#cbb399',
-      '#ba9c7b',
+      '#ba9c7b', // src light (4)
       '#b08e67',
-      '#ac865c', // src (6)
+      '#ac865c', // src dark (6)
       '#97734b',
       '#876640',
       '#775732',
@@ -177,15 +177,15 @@ export const mantineTheme: MantineThemeOverride = {
         dropdown: {
           overflow: 'hidden',
           padding: 5,
-          backgroundColor: 'light-dark(var(--mantine-color-body), var(--mantine-color-dark-9))',
+          backgroundColor: 'light-dark(var(--mantine-color-body), var(--mantine-color-dark-8))',
           borderColor: 'transparent',
         },
         item: {
-          padding: '3px 6px',
+          padding: '5px 10px',
           overflow: 'hidden',
           borderRadius: 'var(--mantine-radius-md)',
         },
-        itemLabel: { fontSize: 'var(--mantine-font-size-sm)' },
+        itemLabel: { fontSize: 'var(--mantine-font-size-sm)', fontWeight: 500 },
         divider: {
           borderColor: 'light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-8))',
         },
@@ -295,7 +295,7 @@ export const mantineTheme: MantineThemeOverride = {
       defaultProps: {
         centered: true,
         withCloseButton: false,
-        padding: 'xs',
+        padding: 'lg',
         transitionProps: {
           enterDelay: 0,
           duration: 100,
