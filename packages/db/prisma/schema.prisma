@@ -57,7 +57,9 @@ model Profile {
   customized Boolean @default(false)
   role       Role    @default(USER)
 
-  workspaces Workspace[]
+  folders   Folder[]
+  taskLists TaskList[]
+  tasks     Task[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -72,36 +74,13 @@ model Profile {
 // APP DATA
 //
 
-model Workspace {
-  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name String
-
-  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  profileId String  @map("profile_id")
-
-  // events         Event[]
-  // notes          Note[]
-  // calendars      Calendar[]
-  taskLists TaskList[]
-  tasks     Task[]
-  // recurringRules RecurringRule[]
-  // reminders      Reminder[]
-  folders   Folder[]
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("workspaces")
-  @@schema("meridianbyte")
-}
-
 model Folder {
   id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name     String
   folderId String? @map("folder_id")
 
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  workspaceId String    @map("workspace_id")
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String  @map("profile_id")
 
   // calendars Calendar[]
   // notes     Note[]
@@ -123,8 +102,8 @@ model Folder {
 //   remindAt DateTime @map("remind_at")
 //   sent     Boolean  @default(false)
 
-//   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-//   workspaceId String    @map("workspace_id")
+// profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+// profileId String    @map("profile_id")
 //   task        Task?     @relation(fields: [taskId], references: [id], onDelete: Cascade)
 //   taskId      String?   @map("task_id")
 //   event       Event?    @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -143,8 +122,8 @@ model Folder {
 //   interval  Int       @default(1)
 //   endDate   DateTime? @map("end_date")
 
-//   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-//   workspaceId String    @map("workspace_id")
+// profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+// profileId String    @map("profile_id")
 
 //   events Event[]
 //   tasks  Task[]
@@ -162,8 +141,8 @@ model Folder {
 //   description String?
 //   color       String?
 
-//   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-//   workspaceId String    @map("workspace_id")
+// profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+// profileId String    @map("profile_id")
 //   folder      Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
 //   folderId    String?   @map("folder_id")
 
@@ -185,8 +164,8 @@ model Folder {
 //   allDay      Boolean  @default(false) @map("all_day")
 //   location    String?
 
-//   workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-//   workspaceId     String         @map("workspace_id")
+// profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+// profileId String    @map("profile_id")
 //   calendar        Calendar?      @relation(fields: [calendarId], references: [id], onDelete: SetNull)
 //   calendarId      String?        @map("calendar_id")
 //   recurringRule   RecurringRule? @relation(fields: [recurringRuleId], references: [id])
@@ -206,8 +185,8 @@ model Folder {
 //   title   String
 //   content String?
 
-//   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-//   workspaceId String    @map("workspace_id")
+// profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+// profileId String    @map("profile_id")
 //   folder      Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
 //   folderId    String?   @map("folder_id")
 
@@ -224,10 +203,10 @@ model TaskList {
   description String?
   color       String?
 
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  workspaceId String    @map("workspace_id")
-  folder      Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
-  folderId    String?   @map("folder_id")
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String  @map("profile_id")
+  folder    Folder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  folderId  String? @map("folder_id")
 
   tasks Task[]
 
@@ -246,10 +225,10 @@ model Task {
   complete    Boolean   @default(false)
   priority    Priority  @default(NOT_URGENT_UNIMPORTANT)
 
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  workspaceId String    @map("workspace_id")
-  taskList    TaskList? @relation(fields: [taskListId], references: [id], onDelete: SetNull)
-  taskListId  String?   @map("task_list_id")
+  profile    Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId  String    @map("profile_id")
+  taskList   TaskList? @relation(fields: [taskListId], references: [id], onDelete: SetNull)
+  taskListId String?   @map("task_list_id")
   // recurringRule   RecurringRule? @relation(fields: [recurringRuleId], references: [id])
   // recurringRuleId String?        @map("recurring_rule_id")
 

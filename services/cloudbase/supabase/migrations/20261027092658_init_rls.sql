@@ -14,17 +14,6 @@ FOR UPDATE
 USING (id = auth.uid())
 WITH CHECK (id = auth.uid());
 
-
--- Enable RLS on workspaces
-ALTER TABLE IF EXISTS meridianbyte.workspaces ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can manage their own workspaces"
-ON meridianbyte.workspaces
-FOR ALL
-USING (profile_id = auth.uid())
-WITH CHECK (profile_id = auth.uid());
-
-
 -- Enable RLS on folders
 ALTER TABLE IF EXISTS meridianbyte.folders ENABLE ROW LEVEL SECURITY;
 
@@ -34,20 +23,19 @@ FOR ALL
 USING (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = folders.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = folders.profile_id
+      AND w.id = auth.uid()
   )
 )
 WITH CHECK (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = folders.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = folders.profile_id
+      AND w.id = auth.uid()
   )
 );
-
 
 -- Enable RLS on task lists
 ALTER TABLE IF EXISTS atlas.task_lists ENABLE ROW LEVEL SECURITY;
@@ -58,27 +46,27 @@ FOR ALL
 USING (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = task_lists.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = task_lists.profile_id
+      AND w.id = auth.uid()
   )
 )
 WITH CHECK (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = task_lists.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = task_lists.profile_id
+      AND w.id = auth.uid()
   )
   AND (
     task_lists.folder_id IS NULL
     OR EXISTS (
       SELECT 1
       FROM meridianbyte.folders f
-      JOIN meridianbyte.workspaces w ON w.id = f.workspace_id
+      JOIN meridianbyte.profiles w ON w.id = f.profile_id
       WHERE f.id = task_lists.folder_id
-        AND f.workspace_id = task_lists.workspace_id
-        AND w.profile_id = auth.uid()
+        AND f.profile_id = task_lists.profile_id
+        AND w.id = auth.uid()
     )
   )
 );
@@ -93,27 +81,27 @@ FOR ALL
 USING (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = tasks.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = tasks.profile_id
+      AND w.id = auth.uid()
   )
 )
 WITH CHECK (
   EXISTS (
     SELECT 1
-    FROM meridianbyte.workspaces w
-    WHERE w.id = tasks.workspace_id
-      AND w.profile_id = auth.uid()
+    FROM meridianbyte.profiles w
+    WHERE w.id = tasks.profile_id
+      AND w.id = auth.uid()
   )
   AND (
     tasks.task_list_id IS NULL
     OR EXISTS (
       SELECT 1
       FROM atlas.task_lists tl
-      JOIN meridianbyte.workspaces w ON w.id = tl.workspace_id
+      JOIN meridianbyte.profiles w ON w.id = tl.profile_id
       WHERE tl.id = tasks.task_list_id
-        AND tl.workspace_id = tasks.workspace_id
-        AND w.profile_id = auth.uid()
+        AND tl.profile_id = tasks.profile_id
+        AND w.id = auth.uid()
     )
   )
 );

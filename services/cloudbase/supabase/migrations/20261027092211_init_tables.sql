@@ -25,22 +25,11 @@ CREATE TABLE "meridianbyte"."profiles" (
 );
 
 -- CreateTable
-CREATE TABLE "meridianbyte"."workspaces" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "name" TEXT NOT NULL,
-    "profile_id" UUID NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "workspaces_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "meridianbyte"."folders" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "name" TEXT NOT NULL,
     "folder_id" UUID,
-    "workspace_id" UUID NOT NULL,
+    "profile_id" UUID NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -53,7 +42,7 @@ CREATE TABLE "atlas"."task_lists" (
     "title" TEXT NOT NULL,
     "description" TEXT,
     "color" TEXT,
-    "workspace_id" UUID NOT NULL,
+    "profile_id" UUID NOT NULL,
     "folder_id" UUID,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -69,7 +58,7 @@ CREATE TABLE "atlas"."tasks" (
     "due_date" TIMESTAMP(3),
     "complete" BOOLEAN NOT NULL DEFAULT false,
     "priority" "atlas"."Priority" NOT NULL DEFAULT 'NOT_URGENT_UNIMPORTANT',
-    "workspace_id" UUID NOT NULL,
+    "profile_id" UUID NOT NULL,
     "task_list_id" UUID,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -84,19 +73,16 @@ CREATE UNIQUE INDEX "profiles_email_key" ON "meridianbyte"."profiles"("email");
 CREATE UNIQUE INDEX "profiles_user_name_key" ON "meridianbyte"."profiles"("user_name");
 
 -- AddForeignKey
-ALTER TABLE "meridianbyte"."workspaces" ADD CONSTRAINT "workspaces_profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "meridianbyte"."profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "meridianbyte"."folders" ADD CONSTRAINT "profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "meridianbyte"."profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meridianbyte"."folders" ADD CONSTRAINT "folders_workspace_id_fkey" FOREIGN KEY ("workspace_id") REFERENCES "meridianbyte"."workspaces"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "atlas"."task_lists" ADD CONSTRAINT "task_lists_workspace_id_fkey" FOREIGN KEY ("workspace_id") REFERENCES "meridianbyte"."workspaces"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "atlas"."task_lists" ADD CONSTRAINT "profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "meridianbyte"."profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "atlas"."task_lists" ADD CONSTRAINT "task_lists_folder_id_fkey" FOREIGN KEY ("folder_id") REFERENCES "meridianbyte"."folders"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "atlas"."tasks" ADD CONSTRAINT "tasks_workspace_id_fkey" FOREIGN KEY ("workspace_id") REFERENCES "meridianbyte"."workspaces"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "atlas"."tasks" ADD CONSTRAINT "profile_id_fkey" FOREIGN KEY ("profile_id") REFERENCES "meridianbyte"."profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "atlas"."tasks" ADD CONSTRAINT "tasks_task_list_id_fkey" FOREIGN KEY ("task_list_id") REFERENCES "atlas"."task_lists"("id") ON DELETE SET NULL ON UPDATE CASCADE;
