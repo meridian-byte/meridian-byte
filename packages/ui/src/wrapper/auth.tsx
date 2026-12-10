@@ -72,7 +72,10 @@ export function WrapperAuthActionSignOut({
     });
 
     // router.replace(options?.redirectUrl || AUTH_ROUTE.SIGNED_OUT);
-    router.replace(options?.redirectUrl || '/');
+    // window.location.replace(options?.redirectUrl || AUTH_ROUTE.SIGNED_OUT);
+
+    // router.replace(options?.redirectUrl || '/');
+    window.location.replace(options?.redirectUrl || '/');
 
     setLoading(false);
   };

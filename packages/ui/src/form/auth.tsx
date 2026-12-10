@@ -19,7 +19,6 @@ import { AnchorNextLink } from '../anchor/next-link';
 import {
   IconAlertTriangle,
   IconBackspace,
-  IconBrandGoogle,
   IconChevronRight,
   IconInfoCircle,
   IconLogin2,
@@ -85,9 +84,12 @@ export function FormAuth() {
             rightSection={
               <ActionIcon
                 size={ICON_WRAPPER_SIZE}
-                color="red"
+                color="red.6"
                 variant="subtle"
                 display={step == 'request' && emailLength > 0 ? undefined : 'none'}
+                onClick={() => {
+                  form.setFieldValue('email', '');
+                }}
               >
                 <IconBackspace size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
               </ActionIcon>
@@ -102,7 +104,7 @@ export function FormAuth() {
               loading={submitted && emailLength > 0}
               disabled={submitted && emailLength == 0}
             >
-              {submitted ? 'Sending Code...' : 'Continue with Email'}
+              {submitted && emailLength > 0 ? 'Sending Code...' : 'Continue with Email'}
             </Button>
           </Group>
         </Stack>

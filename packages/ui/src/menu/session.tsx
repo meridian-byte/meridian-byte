@@ -21,6 +21,12 @@ export function MenuSession({ children }: { children: React.ReactNode }) {
   // const session = useStoreAuth((s) => s.session);
   const isLoading = useStoreAuth((s) => s.isLoading);
 
+  if (!user) {
+    return null;
+  }
+
+  const title = user.user_metadata.name || user.user_metadata.user_name;
+
   return (
     <Menu shadow="xs" trigger="click-hover" styles={{ dropdown: { minWidth: 220, maxWidth: 260 } }}>
       <MenuTarget>
@@ -34,7 +40,7 @@ export function MenuSession({ children }: { children: React.ReactNode }) {
               <Skeleton h={21.6} w={'60%'} />
             ) : (
               <Title order={2} fz={'md'}>
-                {user?.user_metadata.name}
+                {title}
               </Title>
             )}
 
