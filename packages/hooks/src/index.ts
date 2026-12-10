@@ -8,4 +8,5 @@ export * from './state/appshell';
 
 export * from './interval';
 export * from './paginate';
+export * from './url';
 export * from './viewport';
