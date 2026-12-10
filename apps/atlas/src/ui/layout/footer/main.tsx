@@ -12,6 +12,8 @@ import {
 } from '@tabler/icons-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useBreakpointFlags } from '@repo/hooks';
+import { APP_SUBNAMES } from '@atlas/constants/app';
+import { capitalizeWords } from '@repo/utils';
 
 export default function FooterMain() {
   const { ready, isDesktop } = useBreakpointFlags();
@@ -81,18 +83,18 @@ export default function FooterMain() {
 
 const appLinks = [
   {
-    link: '/stride',
-    label: 'Stride',
+    link: `/${APP_SUBNAMES.STRIDE}`,
+    label: capitalizeWords(APP_SUBNAMES.STRIDE),
     icon: IconCircleCheckFilled,
   },
   {
-    link: '/jot',
-    label: 'Jot',
+    link: `/${APP_SUBNAMES.JOT}`,
+    label: capitalizeWords(APP_SUBNAMES.JOT),
     icon: IconFileFilled,
   },
   {
-    link: '/pave',
-    label: 'Pave',
+    link: `/${APP_SUBNAMES.PAVE}`,
+    label: capitalizeWords(APP_SUBNAMES.PAVE),
     icon: IconCalendarFilled,
   },
 ];

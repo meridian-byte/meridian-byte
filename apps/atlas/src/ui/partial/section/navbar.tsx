@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { APP_SUBNAMES } from '@atlas/constants/app';
 import {
   ActionIcon,
@@ -50,24 +50,25 @@ export default function Navbar() {
 
 const strideLinks = [
   {
-    link: '/stride/inbox',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'inbox'}`,
     label: 'Inbox',
     icon: IconInboxFilled,
   },
   {
-    link: '/stride/today',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'today'}`,
     label: 'Today',
     icon: IconCalendarFilled,
   },
   {
-    link: '/stride/upcoming',
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${'upcoming'}`,
     label: 'Upcoming',
     icon: IconCalendarEventFilled,
   },
 ];
 
 function PartialNavbarStride() {
-  const { searchParams, setUrlParam } = useUrlParams();
+  const router = useRouter();
+  const { searchParams } = useUrlParams();
   const pathname = usePathname();
   const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error, data, addTaskList, deleteTaskList } = useCrudTaskLists();
@@ -85,7 +86,7 @@ function PartialNavbarStride() {
           <NavlinkMain
             key={li.link}
             props={li}
-            active={pathname != '/' && !currentListId && pathname.includes(li.link)}
+            active={pathname != '/' && !!currentListId && li.link.includes(currentListId)}
           />
         ))}
       </div>
@@ -163,7 +164,9 @@ function PartialNavbarStride() {
                       icon: IconCircleFilled,
                       label: di.title,
                       onClick: () => {
-                        setUrlParam(URL_PARAM_NAME.APP.TASK_LIST, di.id);
+                        router.push(
+                          `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${di.id}`,
+                        );
                       },
                     }}
                     active={currentListId == di.id}
