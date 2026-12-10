@@ -9,7 +9,7 @@ import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
 export default function Aside({ options }: { options?: { hideWhenOpen?: boolean } }) {
   const { ready, isDesktop } = useBreakpointFlags();
 
-  const { aside, asideToggle } = useAppshellActions();
+  const { aside, asideOpen, asideClose } = useAppshellActions();
 
   if (!ready) {
     // Must not render wrong layout before client knows viewport
@@ -25,6 +25,15 @@ export default function Aside({ options }: { options?: { hideWhenOpen?: boolean 
     );
   }
 
+  const handleAsideToogle = () => {
+    if (aside) {
+      asideClose();
+    } else {
+      asideOpen('1');
+      // add logic to set aside value
+    }
+  };
+
   const states = {
     iconRight: !isDesktop ? IconDots : !aside ? IconMenu2 : IconChevronRight,
   };
@@ -38,7 +47,7 @@ export default function Aside({ options }: { options?: { hideWhenOpen?: boolean 
         variant={'subtle'}
         aria-label={label}
         size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
-        onClick={asideToggle}
+        onClick={handleAsideToogle}
         opacity={!options?.hideWhenOpen ? undefined : aside ? 0 : 1}
       >
         <states.iconRight

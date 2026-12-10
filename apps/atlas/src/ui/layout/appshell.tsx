@@ -25,7 +25,7 @@ import { SpinnerApp } from '@repo/ui';
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const navbarActive = useStoreAppshell((s) => s.appshell?.navbar);
-  const asideActive = useStoreAppshell((s) => s.appshell?.aside);
+  const asideActive = !!useStoreAppshell((s) => s.appshell?.aside); // !! to turn to boolean
 
   const { ready, isDesktop } = useBreakpointFlags();
 

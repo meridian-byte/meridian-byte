@@ -2,12 +2,10 @@ import { create } from 'zustand';
 
 export type AppShellChild = {
   navbar: boolean;
-  aside: boolean;
+  aside: string;
 };
 
-export type AppShell = {
-  navbar: boolean;
-  aside: boolean;
+export type AppShell = AppShellChild & {
   child: AppShellChild;
 };
 
@@ -19,9 +17,12 @@ interface AppShellState {
   clearAppShell: () => void;
 
   toggleNavbar: () => void;
-  toggleAside: () => void;
   toggleNavbarChild: () => void;
-  toggleAsideChild: () => void;
+
+  openAside: (v: string) => void;
+  closeAside: () => void;
+  openAsideChild: (v: string) => void;
+  closeAsideChild: () => void;
 }
 
 /**
@@ -57,14 +58,27 @@ export const useStoreAppshell = create<AppShellState>((set) => ({
     });
   },
 
-  toggleAside: () => {
+  openAside: (v) => {
     set((state) => {
       if (!state.appshell) return state;
 
       return {
         appshell: {
           ...state.appshell,
-          aside: !state.appshell?.aside,
+          aside: v,
+        },
+      };
+    });
+  },
+
+  closeAside: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          aside: '',
         },
       };
     });
@@ -86,7 +100,7 @@ export const useStoreAppshell = create<AppShellState>((set) => ({
     });
   },
 
-  toggleAsideChild: () => {
+  openAsideChild: (v) => {
     set((state) => {
       if (!state.appshell) return state;
 
@@ -95,7 +109,23 @@ export const useStoreAppshell = create<AppShellState>((set) => ({
           ...state.appshell,
           child: {
             ...state.appshell.child,
-            aside: !state.appshell?.child?.aside,
+            aside: v,
+          },
+        },
+      };
+    });
+  },
+
+  closeAsideChild: () => {
+    set((state) => {
+      if (!state.appshell) return state;
+
+      return {
+        appshell: {
+          ...state.appshell,
+          child: {
+            ...state.appshell.child,
+            aside: '',
           },
         },
       };

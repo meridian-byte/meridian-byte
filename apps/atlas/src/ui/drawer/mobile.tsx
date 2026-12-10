@@ -7,7 +7,7 @@ import { SECTION_SPACING } from '@repo/constants';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
 
 export default function Mobile({ children }: { children?: React.ReactNode }) {
-  const { aside, asideToggle } = useAppshellActions();
+  const { aside, asideClose } = useAppshellActions();
 
   const { ready, isDesktop } = useBreakpointFlags();
 
@@ -34,15 +34,15 @@ export default function Mobile({ children }: { children?: React.ReactNode }) {
   return (
     <>
       <Drawer
-        opened={aside}
-        onClose={asideToggle}
+        opened={!!aside}
+        onClose={asideClose}
         position="bottom"
         transitionProps={{
           duration: 100,
           transition: 'slide-up',
         }}
       >
-        {children || 'Drawer content'}
+        {children || `Drawer content: ${aside}`}
       </Drawer>
     </>
   );
