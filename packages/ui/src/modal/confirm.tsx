@@ -61,7 +61,7 @@ export function ModalConfirm({
       </Modal>
 
       {/* Trigger wrapper */}
-      <span onClick={open} style={{ display: 'inline-block', cursor: 'pointer' }}>
+      <span onClick={open} style={{ display: 'inline-block', cursor: 'pointer', width: '100%' }}>
         {children}
       </span>
     </>

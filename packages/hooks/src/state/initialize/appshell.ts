@@ -21,14 +21,14 @@ export const useAppshellInitialize = (params?: { value?: AppShellValue }) => {
     const base = params?.value ??
       value ?? {
         navbar: true,
-        aside: false,
-        child: { navbar: true, aside: false },
+        aside: '',
+        child: { navbar: true, aside: '' },
       };
 
     // 2. Apply Mobile Constraints
     const resolvedChild = {
       navbar: isDesktop ? base.child.navbar : false,
-      aside: isDesktop ? base.child.aside : false,
+      aside: isDesktop ? base.child.aside : '',
     };
 
     const resolvedShell = {

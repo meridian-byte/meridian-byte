@@ -55,7 +55,7 @@ export default function FooterMain() {
               variant={active ? 'filled' : 'light'}
               color={active ? 'pri' : 'gray'}
               onClick={() => {
-                if (!active) {
+                if (pathname != li.link) {
                   router.push(li.link);
                 }
               }}

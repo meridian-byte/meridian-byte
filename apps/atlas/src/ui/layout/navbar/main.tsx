@@ -23,9 +23,14 @@ import IndicatorNetworkStatus from '@atlas/ui/indicator/network-status';
 import ButtonFullscreen from '@atlas/ui/button/fullscreen';
 import { AvatarSession } from '@repo/ui';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
+import SectionNavbar from '@atlas/ui/partial/section/navbar';
 
 export default function NavbarMain() {
   const { ready, isDesktop } = useBreakpointFlags();
+
+  if (!ready) {
+    return null;
+  }
 
   return (
     <>
@@ -111,8 +116,11 @@ export default function NavbarMain() {
       </Box>
 
       <ScrollArea scrollbars={'y'}>
-        <Box mih={'150vh'} p={SHELL_VALUES.PADDING}>
-          content
+        <Box
+          // mih={'150vh'}
+          p={SHELL_VALUES.PADDING}
+        >
+          <SectionNavbar />
         </Box>
       </ScrollArea>
     </>
