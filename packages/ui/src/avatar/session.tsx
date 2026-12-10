@@ -69,13 +69,15 @@ export function AvatarSession({
     );
   }
 
+  const title = user.user_metadata.name || user.user_metadata.user_name;
+
   return (
     <>
       <MenuSession>
         <Avatar
           src={user.user_metadata.avatar_url}
-          alt={user.user_metadata.name}
-          name={user.user_metadata.name}
+          alt={title}
+          name={title}
           color="initials"
           size={avatarProps?.size || (isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25)}
           {...avatarProps}

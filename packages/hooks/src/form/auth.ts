@@ -75,6 +75,10 @@ export const useFormAuth = () => {
         // If enable_confirmations is false in config.toml, this logs them in immediately.
         // If true, it sends a 6-digit token to their email.
         shouldCreateUser: true,
+
+        data: {
+          user_name: formValues.email.split('@')[0],
+        },
       },
     });
 
@@ -102,7 +106,7 @@ export const useFormAuth = () => {
     // manual validate
     if (formValues.token.length != 6) {
       form.setFieldError('token', true);
-      // setDisplay({ error: 'OTP must be exactly 8 characters long.' });
+      // setDisplay({ error: 'OTP must be exactly 6 characters long.' });
       setSubmitted(false);
       return;
     }
@@ -121,7 +125,8 @@ export const useFormAuth = () => {
       const redirect = getUrlParams(URL_PARAM_NAME.REDIRECT) as string | null;
       const redirectUrl = redirect ? decodeURIComponent(redirect) : AUTH_ROUTE.REDIRECT;
 
-      router.replace(redirectUrl);
+      // router.replace(redirectUrl);
+      window.location.replace(redirectUrl);
     }
 
     setSubmitted(false);

@@ -13,7 +13,7 @@ export default function HeaderMain() {
   const resolvedTitle = pathname == '/' ? 'Atlas' : capitalizeWords(firstSegment || '');
 
   return (
-    <SimpleGrid cols={3}>
+    <SimpleGrid cols={3} mih={31.2}>
       <Group>
         <ButtonAppshellNavbar options={{ hideWhenOpen: true }} />
       </Group>
