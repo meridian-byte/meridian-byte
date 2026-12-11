@@ -37,9 +37,9 @@ export const useCrudFolders = () => {
         .from('folders')
         .insert({
           name: newFolderValues?.name || 'New folder',
+          profile_id: session.user.id,
           created_at: newFolderValues?.createdAt || now,
           updated_at: newFolderValues?.updatedAt || now,
-          profile_id: session.user.id,
         })
         .select();
 
@@ -47,7 +47,7 @@ export const useCrudFolders = () => {
       return data[0];
     },
     onSuccess: () => {
-      // Instantly invalidates and refetches 'folders' across ALL components using it!
+      // Instantly invalidates and refetches items across ALL components using it!
       queryClient.invalidateQueries({ queryKey: ['folders'] });
     },
   });

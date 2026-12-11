@@ -39,9 +39,9 @@ export const useCrudTaskLists = () => {
           title: newTaskListValues?.title || 'New List',
           description: newTaskListValues?.description,
           color: newTaskListValues?.color,
+          profile_id: session.user.id,
           created_at: newTaskListValues?.createdAt || now,
           updated_at: newTaskListValues?.updatedAt || now,
-          profile_id: session.user.id,
         })
         .select()
         .single();
@@ -50,7 +50,7 @@ export const useCrudTaskLists = () => {
       return data;
     },
     onSuccess: () => {
-      // Instantly invalidates and refetches the key across ALL components using it!
+      // Instantly invalidates and refetches items across ALL components using it!
       queryClient.invalidateQueries({ queryKey: ['task_lists'] });
     },
   });
