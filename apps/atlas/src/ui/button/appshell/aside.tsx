@@ -48,7 +48,7 @@ export default function Aside({ options }: { options?: { hideWhenOpen?: boolean 
   return (
     <Box
       display={
-        !routesToShow.some((ri) => pathname.includes(ri))
+        !routesToShow.some((ri) => pathname.includes(ri)) && !aside
           ? 'none'
           : !options?.hideWhenOpen
             ? undefined
