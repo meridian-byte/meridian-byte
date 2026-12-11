@@ -21,6 +21,8 @@ import {
   Tooltip,
 } from '@mantine/core';
 import classes from './theme.module.css';
+import { DateInput } from '@mantine/dates';
+import { ICON_WRAPPER_SIZE } from '@repo/constants';
 
 export const mantineTheme: MantineThemeOverride = {
   colors: {
@@ -99,18 +101,17 @@ export const mantineTheme: MantineThemeOverride = {
       },
     }),
 
-    // DateInput: DateInput.extend({
-    //     defaultProps: {
-    //       variant: 'filled',
-    //       styles: {
-    //         input: {
-    //           backgroundColor:
-    //             'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))',
-    //           fontWeight: 500,
-    //         },
-    //       },
-    //     },
-    //   }),
+    DateInput: DateInput.extend({
+      defaultProps: {
+        variant: 'filled',
+        styles: {
+          input: {
+            backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))',
+            fontWeight: 500,
+          },
+        },
+      },
+    }),
 
     //     TimePicker: TimePicker.extend({
     //   defaultProps: {
@@ -157,6 +158,7 @@ export const mantineTheme: MantineThemeOverride = {
         styles: {
           input: {
             borderColor: 'var(--mantine-color-default-border)',
+            borderWidth: 2,
           },
         },
       },
