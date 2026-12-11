@@ -19,6 +19,7 @@ import {
   IconCalendarEventFilled,
   IconCalendarFilled,
   IconCircleFilled,
+  IconClockExclamation,
   IconInboxFilled,
   IconMoodEmpty,
   IconPlusFilled,
@@ -31,6 +32,9 @@ import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import NavlinkMain from '@atlas/ui/navlink/main';
 import ContextTaskList from '@atlas/ui/menu/context/task-list';
 import { capitalizeWords } from '@repo/utils';
+import PartialLoading from './loading';
+import PartialError from './error';
+import PartialEmpty from './empty';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -59,6 +63,11 @@ const strideLinks = [
     link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.UPCOMING}`,
     label: capitalizeWords(DEFAULT_NAME.TASK_LIST.UPCOMING),
     icon: IconCalendarEventFilled,
+  },
+  {
+    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.OVERDUE}`,
+    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.OVERDUE),
+    icon: IconClockExclamation,
   },
 ];
 
@@ -112,33 +121,11 @@ function PartialNavbarStride() {
       </Group>
 
       {loading ? (
-        <Center py={SECTION_SPACING}>
-          <Loader />
-        </Center>
+        <PartialLoading />
       ) : error ? (
-        <Center py={SECTION_SPACING}>
-          <Stack align="center">
-            <ThemeIcon size={ICON_WRAPPER_SIZE} color="red" radius={999}>
-              <IconX size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-            </ThemeIcon>
-
-            <Text fz={'sm'} c={'dimmed'}>
-              An error has occurred
-            </Text>
-          </Stack>
-        </Center>
+        <PartialError />
       ) : !data.length ? (
-        <Center py={SECTION_SPACING}>
-          <Stack align="center">
-            <ThemeIcon size={ICON_WRAPPER_SIZE} color="dark" radius={999}>
-              <IconMoodEmpty size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-            </ThemeIcon>
-
-            <Text fz={'sm'} c={'dimmed'}>
-              You don't have any task lists.
-            </Text>
-          </Stack>
-        </Center>
+        <PartialEmpty />
       ) : (
         <div>
           {data.map((di) => (
