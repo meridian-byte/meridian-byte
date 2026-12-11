@@ -2,12 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabaseClient } from '@repo/cloudbase';
 import { TaskList } from '@repo/db';
 import { useStoreAuth } from '@repo/store';
+import { mapKeysToSnake, mapRowsToCamel } from '@repo/utils';
+import { TaskListGet } from '@atlas/types/models/task-list';
 
 export const useCrudTaskLists = () => {
   const session = useStoreAuth((s) => s.session);
   const queryClient = useQueryClient();
 
-  // 1. Fetching data with automatic caching and background sync
   const {
     data: taskLists,
     error,
@@ -18,31 +19,35 @@ export const useCrudTaskLists = () => {
       const { data, error } = await supabaseClient
         .schema('atlas')
         .from('task_lists')
-        .select('id, title, description, color')
+        .select('id, title, description, color, folder_id, created_at, updated_at')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data;
+
+      // normalize to camelCase to match your Prisma Task shape
+      return mapRowsToCamel(data) as TaskListGet[];
     },
   });
 
-  // 2. Mutation for adding a taskList (automatically updates cache everywhere)
   const addTaskListMutation = useMutation({
     mutationFn: async (newTaskListValues?: Partial<TaskList>) => {
       if (!session) throw new Error('You must be logged in to create a taskList.');
 
-      const now = new Date();
+      const now = new Date().toISOString();
+      const payload = mapKeysToSnake({
+        title: newTaskListValues?.title || 'New Task List',
+        description: newTaskListValues?.description || null,
+        color: newTaskListValues?.color || null,
+        folderId: newTaskListValues?.folderId || null,
+        profileId: session.user.id,
+        createdAt: newTaskListValues?.createdAt || now,
+        updatedAt: newTaskListValues?.updatedAt || now,
+      });
+
       const { data, error } = await supabaseClient
         .schema('atlas')
         .from('task_lists')
-        .insert({
-          title: newTaskListValues?.title || 'New List',
-          description: newTaskListValues?.description,
-          color: newTaskListValues?.color,
-          profile_id: session.user.id,
-          created_at: newTaskListValues?.createdAt || now,
-          updated_at: newTaskListValues?.updatedAt || now,
-        })
+        .insert(payload)
         .select()
         .single();
 
@@ -50,26 +55,27 @@ export const useCrudTaskLists = () => {
       return data;
     },
     onSuccess: () => {
-      // Instantly invalidates and refetches items across ALL components using it!
       queryClient.invalidateQueries({ queryKey: ['task_lists'] });
     },
   });
 
-  // 3. Mutation for editing an existing taskList by id
   const editTaskListMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<TaskList> }) => {
       if (!session) throw new Error('You must be logged in to edit a taskList.');
       if (!id) throw new Error('A valid taskList id is required to edit.');
 
+      const payload = mapKeysToSnake({
+        ...(updates.title !== undefined && { title: updates.title }),
+        ...(updates.description !== undefined && { description: updates.description }),
+        ...(updates.color !== undefined && { color: updates.color }),
+        ...(updates.folderId !== undefined && { folderId: updates.folderId || null }),
+        updatedAt: new Date().toISOString(),
+      });
+
       const { data, error } = await supabaseClient
         .schema('atlas')
         .from('task_lists')
-        .update({
-          ...(updates.title !== undefined && { title: updates.title }),
-          ...(updates.description !== undefined && { description: updates.description }),
-          ...(updates.color !== undefined && { color: updates.color }),
-          updated_at: new Date(),
-        })
+        .update(payload)
         .eq('id', id)
         .select()
         .single();
@@ -82,7 +88,6 @@ export const useCrudTaskLists = () => {
     },
   });
 
-  // 4. Mutation for deleting a taskList by id
   const deleteTaskListMutation = useMutation({
     mutationFn: async (id: string) => {
       if (!session) throw new Error('You must be logged in to delete a taskList.');
@@ -104,7 +109,7 @@ export const useCrudTaskLists = () => {
 
   return {
     session,
-    data: taskLists || [],
+    data: taskLists ?? [],
     error,
     loading: isLoading,
     addTaskList: addTaskListMutation.mutateAsync,

@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabaseClient } from '@repo/cloudbase';
 import { Task } from '@repo/db';
 import { useStoreAuth } from '@repo/store';
+import { mapKeysToSnake, mapRowsToCamel } from '@repo/utils';
+import { TaskGet } from '@atlas/types/models/task';
 
 export const useCrudTasks = () => {
   const session = useStoreAuth((s) => s.session);
@@ -18,11 +20,15 @@ export const useCrudTasks = () => {
       const { data, error } = await supabaseClient
         .schema('atlas')
         .from('tasks')
-        .select('id, title, description, due_date, complete, priority, task_list_id')
+        .select(
+          'id, title, description, due_date, complete, priority, task_list_id, created_at, updated_at',
+        )
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data;
+
+      // normalize to camelCase to match your Prisma Task shape
+      return mapRowsToCamel(data) as TaskGet[];
     },
   });
 
@@ -31,21 +37,24 @@ export const useCrudTasks = () => {
     mutationFn: async (newTaskValues?: Partial<Task>) => {
       if (!session) throw new Error('You must be logged in to create a task.');
 
-      const now = new Date();
+      const now = new Date().toISOString();
+
+      const payload = mapKeysToSnake({
+        title: newTaskValues?.title || 'New task',
+        description: newTaskValues?.description || null,
+        dueDate: newTaskValues?.dueDate || null,
+        complete: newTaskValues?.complete || false,
+        priority: newTaskValues?.priority || 'NOT_URGENT_UNIMPORTANT',
+        taskListId: newTaskValues?.taskListId || null,
+        profileId: session.user.id,
+        createdAt: newTaskValues?.createdAt || now,
+        updatedAt: newTaskValues?.updatedAt || now,
+      });
+
       const { data, error } = await supabaseClient
         .schema('atlas')
         .from('tasks')
-        .insert({
-          title: newTaskValues?.title || 'New List',
-          description: newTaskValues?.description,
-          dueDate: newTaskValues?.dueDate,
-          complete: newTaskValues?.complete,
-          priority: newTaskValues?.priority,
-          taskListId: newTaskValues?.taskListId,
-          profile_id: session.user.id,
-          created_at: newTaskValues?.createdAt || now,
-          updated_at: newTaskValues?.updatedAt || now,
-        })
+        .insert(payload)
         .select()
         .single();
 
@@ -53,7 +62,6 @@ export const useCrudTasks = () => {
       return data;
     },
     onSuccess: () => {
-      // Instantly invalidates and refetches items across ALL components using it!
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
   });
@@ -70,11 +78,11 @@ export const useCrudTasks = () => {
         .update({
           ...(updates.title !== undefined && { title: updates.title }),
           ...(updates.description !== undefined && { description: updates.description }),
-          ...(updates.dueDate !== undefined && { dueDate: updates.dueDate }),
-          ...(updates.complete !== undefined && { complete: updates.dueDate }),
-          ...(updates.priority !== undefined && { priority: updates.dueDate }),
-          ...(updates.taskListId !== undefined && { taskListId: updates.dueDate }),
-          updated_at: new Date(),
+          ...(updates.dueDate !== undefined && { due_date: updates.dueDate || null }),
+          ...(updates.complete !== undefined && { complete: updates.complete }),
+          ...(updates.priority !== undefined && { priority: updates.priority }),
+          ...(updates.taskListId !== undefined && { task_list_id: updates.taskListId || null }),
+          updated_at: new Date().toISOString(),
         })
         .eq('id', id)
         .select()
