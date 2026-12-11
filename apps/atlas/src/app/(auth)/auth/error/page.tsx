@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function Error() {
   return (
     <div>
-      <Card bg={{ xs: 'var(--mantine-color-body)' }} padding={'xl'}>
+      <Card bg={'var(--mantine-color-body)'} padding={'xl'}>
         <Stack gap={'xl'} w={{ xs: 320 }}>
           <Group justify="center">
             <AnchorNextLink href={'/'}>
