@@ -4,6 +4,7 @@ import React from 'react';
 import ButtonAppshellAside from '@atlas/ui/button/appshell/aside';
 import { Box, Divider, Flex, Group, Stack } from '@mantine/core';
 import { SHELL_VALUES } from '@atlas/constants/values';
+import PartialAside from '@atlas/ui/partial/aside';
 
 export default function AsideMain() {
   return (
@@ -29,7 +30,9 @@ export default function AsideMain() {
         <Divider />
       </Box>
 
-      <Stack p={SHELL_VALUES.PADDING}>content</Stack>
+      <Stack p={SHELL_VALUES.PADDING}>
+        <PartialAside />
+      </Stack>
     </>
   );
 }

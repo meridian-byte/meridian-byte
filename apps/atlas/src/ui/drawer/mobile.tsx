@@ -5,8 +5,9 @@ import { Drawer, Center } from '@mantine/core';
 import { SpinnerApp } from '@repo/ui';
 import { SECTION_SPACING } from '@repo/constants';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
+import PartialAside from '../partial/aside';
 
-export default function Mobile({ children }: { children?: React.ReactNode }) {
+export default function Mobile() {
   const { aside, asideClose } = useAppshellActions();
 
   const { ready, isDesktop } = useBreakpointFlags();
@@ -42,7 +43,7 @@ export default function Mobile({ children }: { children?: React.ReactNode }) {
           transition: 'slide-up',
         }}
       >
-        {children || `Drawer content: ${aside}`}
+        <PartialAside />
       </Drawer>
     </>
   );
