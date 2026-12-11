@@ -22,6 +22,10 @@ export const URL_PARAM_NAME = {
 };
 
 export const DEFAULT_NAME = {
+  ASIDE: {
+    NEW: { TASK: 'new-task' },
+  },
+
   TASK_LIST: {
     INBOX: 'inbox',
     TODAY: 'today',

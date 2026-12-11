@@ -155,6 +155,7 @@ export const mantineTheme: MantineThemeOverride = {
     Checkbox: Checkbox.extend({
       defaultProps: {
         variant: 'filled',
+        radius: 'var(--mantine-radius-default)',
         styles: {
           input: {
             borderColor: 'var(--mantine-color-default-border)',
