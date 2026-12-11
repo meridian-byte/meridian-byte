@@ -28,7 +28,12 @@ export function MenuSession({ children }: { children: React.ReactNode }) {
   const title = user.user_metadata.name || user.user_metadata.user_name;
 
   return (
-    <Menu shadow="xs" trigger="click-hover" styles={{ dropdown: { minWidth: 220, maxWidth: 260 } }}>
+    <Menu
+      shadow="xs"
+      trigger="click-hover"
+      styles={{ dropdown: { minWidth: 220, maxWidth: 260 } }}
+      withinPortal={false}
+    >
       <MenuTarget>
         <span style={{ cursor: 'pointer' }}>{children}</span>
       </MenuTarget>
@@ -39,12 +44,18 @@ export function MenuSession({ children }: { children: React.ReactNode }) {
             {isLoading ? (
               <Skeleton h={21.6} w={'60%'} />
             ) : (
-              <Title order={2} fz={'md'}>
+              <Title order={2} fz={'md'} c={'var(--mantine-color-text)'}>
                 {title}
               </Title>
             )}
 
-            {isLoading ? <Skeleton h={18.6} w={'80%'} /> : <Text inherit>{user?.email}</Text>}
+            {isLoading ? (
+              <Skeleton h={18.6} w={'80%'} />
+            ) : (
+              <Text inherit c={'dimmed'}>
+                {user?.email}
+              </Text>
+            )}
           </Stack>
         </MenuLabel>
 
