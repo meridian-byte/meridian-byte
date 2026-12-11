@@ -3,6 +3,7 @@ export * from './cookie-client';
 export * from './cryptography';
 export * from './date-time';
 export * from './generators';
+export * from './mappers';
 export * from './misc';
 export * from './number';
 export * from './object';
