@@ -32,14 +32,17 @@ export default function Navbar({ options }: { options?: { hideWhenOpen?: boolean
   const label = `${navbar ? 'Collapse' : 'Expand'} bavbar`;
 
   return (
-    <Tooltip label={label}>
+    <Tooltip
+      label={label}
+      display={!options?.hideWhenOpen ? undefined : navbar ? 'none' : undefined}
+    >
       <ActionIcon
         color="gray"
         variant={'subtle'}
         aria-label={label}
         size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
         onClick={navbarToggle}
-        opacity={!options?.hideWhenOpen ? undefined : navbar ? 0 : 1}
+        display={!options?.hideWhenOpen ? undefined : navbar ? 'none' : undefined}
       >
         <states.iconLeft
           size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}

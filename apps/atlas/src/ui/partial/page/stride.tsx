@@ -2,17 +2,17 @@
 
 import React from 'react';
 import { DEFAULT_NAME, URL_PARAM_NAME } from '@atlas/constants/app';
-import { useAppshellActions, useUrlParams } from '@repo/hooks';
-import { Box, Stack, Title } from '@mantine/core';
-import { capitalizeWords } from '@repo/utils';
+import { useAppshellActions, useBreakpointFlags, useUrlParams } from '@repo/hooks';
+import { Box, Group, Stack, ThemeIcon, Title } from '@mantine/core';
 import { LayoutSection } from '@repo/ui';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import CardTask from '@atlas/ui/card/task';
-import { SECTION_SPACING } from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from '@repo/constants';
 import PartialLoading from '../section/loading';
 import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
 import { TaskGet } from '@atlas/types/models/task';
+import { IconCircleCheckFilled } from '@tabler/icons-react';
 
 export default function Sride() {
   const { searchParams } = useUrlParams();
@@ -40,23 +40,23 @@ export default function Sride() {
       </Box>
 
       <Box display={!taskList || defaultLists.includes(taskList) ? 'none' : undefined}>
-        <PartialTaskList title={taskList || ''} tasks={[]} />
+        <PartialTaskList tasks={[]} />
       </Box>
 
       <Box display={taskList == defaultLists[0] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[0])} tasks={resolvedTasks} />
+        <PartialTaskList tasks={resolvedTasks} />
       </Box>
 
       <Box display={taskList == defaultLists[1] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[1])} tasks={[]} />
+        <PartialTaskList tasks={[]} />
       </Box>
 
       <Box display={taskList == defaultLists[2] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[2])} tasks={[]} />
+        <PartialTaskList tasks={[]} />
       </Box>
 
       <Box display={taskList == defaultLists[3] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[3])} tasks={[]} />
+        <PartialTaskList tasks={[]} />
       </Box>
     </>
   );
@@ -77,17 +77,23 @@ function PartialHome() {
   );
 }
 
-function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskGet>[] }) {
+function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
+  const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error } = useCrudTasks();
+
+  if (!ready) {
+    // Must not render wrong layout before client knows viewport
+    return null;
+  }
 
   const tasksComplete = tasks.filter((ti) => ti.complete);
   const tasksIncomplete = tasks.filter((ti) => !ti.complete);
 
   return (
-    <LayoutSection containerized={'sm'} padded>
-      <Stack gap={SECTION_SPACING}>
+    <LayoutSection containerized={false}>
+      <Stack>
         <Stack>
-          <Title fz={'xl'}>{title}</Title>
+          <PartialTaskAdd />
 
           <div>
             {loading ? (
@@ -104,12 +110,25 @@ function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskG
               ))
             )}
           </div>
-
-          <PartialTaskAdd />
         </Stack>
 
         <Stack display={!tasksComplete.length ? 'none' : undefined}>
-          <Title fz={'xl'}>{'Complete'}</Title>
+          <Group gap={'xs'} wrap="nowrap">
+            <ThemeIcon
+              color="gray"
+              variant={'subtle'}
+              size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+            >
+              <IconCircleCheckFilled
+                size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                stroke={ICON_STROKE_WIDTH}
+              />
+            </ThemeIcon>
+
+            <Title order={2} fz={'lg'}>
+              {'Complete'}
+            </Title>
+          </Group>
 
           <div>
             {loading ? (
@@ -131,10 +150,12 @@ function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskG
 }
 
 function PartialTaskAdd() {
-  const { aside } = useAppshellActions();
+  // const { aside } = useAppshellActions();
 
   return (
-    <Box opacity={aside == DEFAULT_NAME.ASIDE.NEW.TASK ? 0 : 1}>
+    <Box
+    // opacity={aside == DEFAULT_NAME.ASIDE.NEW.TASK ? 0 : 1}
+    >
       <CardTask />
     </Box>
   );

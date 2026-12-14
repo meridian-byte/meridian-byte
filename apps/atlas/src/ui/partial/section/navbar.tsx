@@ -2,39 +2,19 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { APP_SUBNAMES, DEFAULT_NAME } from '@atlas/constants/app';
-import {
-  ActionIcon,
-  Box,
-  Center,
-  Group,
-  Loader,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-  Tooltip,
-} from '@mantine/core';
-import {
-  IconCalendarEventFilled,
-  IconCalendarFilled,
-  IconCircleFilled,
-  IconClockExclamation,
-  IconInboxFilled,
-  IconMoodEmpty,
-  IconPlusFilled,
-  IconX,
-} from '@tabler/icons-react';
-import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from '@repo/constants';
+import { APP_SUBNAMES } from '@atlas/constants/app';
+import { ActionIcon, Box, Group, Stack, Title, Tooltip } from '@mantine/core';
+import { IconCircleFilled, IconPlusFilled } from '@tabler/icons-react';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { URL_PARAM_NAME } from '@atlas/constants/app';
 import { useBreakpointFlags, useUrlParams } from '@repo/hooks';
 import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import NavlinkMain from '@atlas/ui/navlink/main';
 import ContextTaskList from '@atlas/ui/menu/context/task-list';
-import { capitalizeWords } from '@repo/utils';
 import PartialLoading from './loading';
 import PartialError from './error';
 import PartialEmpty from './empty';
+import { strideLinks } from '@atlas/constants/links';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -47,29 +27,6 @@ export default function Navbar() {
     </>
   );
 }
-
-const strideLinks = [
-  {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.INBOX}`,
-    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.INBOX),
-    icon: IconInboxFilled,
-  },
-  {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.TODAY}`,
-    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.TODAY),
-    icon: IconCalendarFilled,
-  },
-  {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.UPCOMING}`,
-    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.UPCOMING),
-    icon: IconCalendarEventFilled,
-  },
-  {
-    link: `/${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${DEFAULT_NAME.TASK_LIST.OVERDUE}`,
-    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.OVERDUE),
-    icon: IconClockExclamation,
-  },
-];
 
 function PartialNavbarStride() {
   const router = useRouter();

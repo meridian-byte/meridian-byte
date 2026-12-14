@@ -21,9 +21,14 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
   };
 
   return (
-    <Card className={classes.card} px={{ base: 'sm' }} py={0}>
-      <Grid gap={0} align="center">
-        <GridCol span={{ base: 1.5, xs: 1, sm: 0.7 }}>
+    <Card
+      className={classes.card}
+      px={{ base: 'sm' }}
+      py={0}
+      bg={item ? undefined : 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+    >
+      <Group wrap="nowrap" gap={'sm'}>
+        <div>
           {!item ? (
             <Group>
               <ThemeIcon
@@ -44,7 +49,6 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
               styles={{
                 icon: {
                   strokeWidth: 4,
-                  marginTop: -1,
                   color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
                 },
                 input: {
@@ -61,9 +65,9 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
               }}
             />
           )}
-        </GridCol>
+        </div>
 
-        <GridCol span={{ base: 10.5, xs: 11, sm: 11.3 }}>
+        <div>
           <Box
             py={{ base: 'xs' }}
             style={{ cursor: 'pointer' }}
@@ -77,12 +81,12 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
               }
             }}
           >
-            <Text fw={'500'} mt={1}>
+            <Text fw={'500'} mt={3}>
               {!item ? 'Add task' : item.title}
             </Text>
           </Box>
-        </GridCol>
-      </Grid>
+        </div>
+      </Group>
     </Card>
   );
 }

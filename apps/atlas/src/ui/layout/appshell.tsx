@@ -27,11 +27,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const navbarActive = useStoreAppshell((s) => s.appshell?.navbar);
   const asideActive = !!useStoreAppshell((s) => s.appshell?.aside); // !! to turn to boolean
 
-  const { ready, isDesktop } = useBreakpointFlags();
+  const { ready, isDesktop, isDesktopLg, isDesktopXl } = useBreakpointFlags();
 
   const resize = useAppShellResize({
     navbar: { min: 260, max: 320 },
-    aside: { min: 260, max: 320 },
+    aside: { min: 260, max: isDesktopXl ? 720 : isDesktopLg ? 560 : 320 },
   });
 
   if (!ready) {
@@ -87,7 +87,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         transitionDuration={100}
         withBorder={false}
       >
-        <AppShellHeader p={SHELL_VALUES.PADDING}>
+        <AppShellHeader px={SHELL_VALUES.PADDING}>
           <HeaderMain />
         </AppShellHeader>
 
@@ -110,7 +110,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         )}
 
         {!isDesktop && (
-          <AppShellFooter p={SHELL_VALUES.PADDING} bg={'transparent'}>
+          <AppShellFooter
+            px={SHELL_VALUES.PADDING}
+            bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+          >
             <FooterMain />
           </AppShellFooter>
         )}
