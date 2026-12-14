@@ -33,7 +33,7 @@ import { APP_SUBNAMES, DEFAULT_NAME, URL_PARAM_NAME } from '@atlas/constants/app
 import { useRouter } from 'next/navigation';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import { Priority } from '@repo/types';
-import { capitalizeWords, getPriorityDetails } from '@repo/utils';
+import { capitalizeWords, getPriorityDetails, isOverdue, isToday } from '@repo/utils';
 import { DateInput } from '@mantine/dates';
 import dayjs from 'dayjs';
 import { useDebouncedCallback } from '@mantine/hooks';
@@ -193,6 +193,16 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     );
   }
 
+  const taskProps = {
+    dateColor: !form.values?.dueDate
+      ? undefined
+      : isToday(form.values.dueDate)
+        ? 'blue'
+        : isOverdue(form.values.dueDate)
+          ? 'red'
+          : undefined,
+  };
+
   return (
     <form
       onSubmit={form.onSubmit(async (values) => await handleSubmit(values))}
@@ -215,8 +225,6 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                   input: {
                     backgroundColor: 'transparent',
                     borderColor: getPriorityDetails(form.values.priority as Priority).colorStyle,
-                    // borderColor:
-                    //   'light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-4))',
                     borderWidth: 2,
                   },
                 }}
@@ -231,10 +239,20 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
               size="xs"
               aria-label="Due Date"
               placeholder="Due Date"
-              leftSection={<IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
+              leftSection={
+                <Box c={!taskProps.dateColor ? undefined : `${taskProps.dateColor}.6`}>
+                  <IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                </Box>
+              }
               variant="unstyled"
               styles={{
-                input: { backgroundColor: 'transparent', fontSize: 'var(--mantine-font-size-sm)' },
+                input: {
+                  backgroundColor: 'transparent',
+                  fontSize: 'var(--mantine-font-size-sm)',
+                  color: !taskProps.dateColor
+                    ? undefined
+                    : `var(--mantine-color-${taskProps.dateColor}-6)`,
+                },
               }}
               valueFormat="DD MMM YYYY"
               presets={
