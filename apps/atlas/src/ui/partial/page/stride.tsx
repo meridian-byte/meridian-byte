@@ -2,12 +2,12 @@
 
 import React from 'react';
 import { DEFAULT_NAME, URL_PARAM_NAME } from '@atlas/constants/app';
-import { useAppshellActions, useBreakpointFlags, useUrlParams } from '@repo/hooks';
-import { Box, Group, Stack, ThemeIcon, Title } from '@mantine/core';
+import { useBreakpointFlags, useUrlParams } from '@repo/hooks';
+import { Box, Divider, Group, Stack, ThemeIcon, Title } from '@mantine/core';
 import { LayoutSection } from '@repo/ui';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import CardTask from '@atlas/ui/card/task';
-import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import PartialLoading from '../section/loading';
 import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
@@ -103,8 +103,13 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : !tasksIncomplete.length ? (
               <PartialEmpty />
             ) : (
-              tasksIncomplete.map((ti) => (
+              tasksIncomplete.map((ti, i) => (
                 <div key={ti.id}>
+                  {i > 0 && (
+                    <Box px={'xs'}>
+                      <Divider />
+                    </Box>
+                  )}
                   <CardTask item={ti} />
                 </div>
               ))
@@ -136,8 +141,13 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : error ? (
               <PartialError />
             ) : (
-              tasksComplete.map((ti) => (
+              tasksComplete.map((ti, i) => (
                 <div key={ti.id}>
+                  {i > 0 && (
+                    <Box px={'xs'}>
+                      <Divider />
+                    </Box>
+                  )}
                   <CardTask item={ti} />
                 </div>
               ))
