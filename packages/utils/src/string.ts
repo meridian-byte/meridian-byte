@@ -126,24 +126,29 @@ export function generateCopyTitle(
 export interface PriorityDetails {
   label: string;
   color: string;
+  colorStyle: string;
 }
 
 const PRIORITY_MAP: Record<Priority, PriorityDetails> = {
   ['URGENT_IMPORTANT']: {
     label: 'Priority 1',
     color: 'red',
+    colorStyle: 'var(--mantine-color-red-6)',
   },
   ['NOT_URGENT_IMPORTANT']: {
     label: 'Priority 2',
     color: 'yellow',
+    colorStyle: 'var(--mantine-color-yellow-6)',
   },
   ['URGENT_UNIMPORTANT']: {
     label: 'Priority 3',
     color: 'blue',
+    colorStyle: 'var(--mantine-color-blue-6)',
   },
   ['NOT_URGENT_UNIMPORTANT']: {
     label: 'Priority 4',
     color: 'gray',
+    colorStyle: 'var(--mantine-color-gray-6)',
   },
 };
 

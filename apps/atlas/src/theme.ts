@@ -9,6 +9,7 @@ import {
   Loader,
   MantineThemeOverride,
   Menu,
+  MenuDivider,
   Modal,
   NavLink,
   NumberFormatter,
@@ -227,7 +228,13 @@ export const mantineTheme: MantineThemeOverride = {
 
     Divider: Divider.extend({
       defaultProps: {
-        color: 'light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-8))',
+        color: 'var(--mantine-color-default-border)',
+      },
+    }),
+
+    MenuDivider: MenuDivider.extend({
+      defaultProps: {
+        style: { border: '.5px solid var(--mantine-color-default-border)' },
       },
     }),
 
