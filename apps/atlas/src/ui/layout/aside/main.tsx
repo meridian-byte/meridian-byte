@@ -39,7 +39,7 @@ export default function AsideMain() {
         }}
         scrollbars="y"
       >
-        <Stack p={SHELL_VALUES.PADDING} style={{ flex: 1 }}>
+        <Stack px={SHELL_VALUES.PADDING} style={{ flex: 1 }}>
           <PartialAside />
         </Stack>
       </ScrollArea>

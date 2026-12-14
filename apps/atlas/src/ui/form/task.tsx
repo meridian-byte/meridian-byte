@@ -37,6 +37,7 @@ import { capitalizeWords, getPriorityDetails, isOverdue, isToday } from '@repo/u
 import { DateInput } from '@mantine/dates';
 import dayjs from 'dayjs';
 import { useDebouncedCallback } from '@mantine/hooks';
+import { SHELL_VALUES } from '@atlas/constants/values';
 
 export default function Task({ initialValues }: { initialValues?: Partial<TaskGet> }) {
   const router = useRouter();
@@ -209,71 +210,84 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       noValidate
       data-autofocus
     >
-      <Stack gap={'xs'}>
-        <Group justify="space-between" wrap="nowrap">
-          <Group gap={'xs'} wrap="nowrap">
-            <Tooltip label={`Mark ${form.values.complete ? 'in' : ''}complete`}>
-              <Checkbox
-                size={!isDesktop ? 'sm' : 'xs'}
-                aria-label="Complete"
-                radius={'sm'}
+      <Stack gap={'xs'} pb={SHELL_VALUES.PADDING}>
+        <Box
+          pt={SHELL_VALUES.PADDING}
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1,
+            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+          }}
+        >
+          <Group justify="space-between" wrap="nowrap">
+            <Group gap={'xs'} wrap="nowrap">
+              <Tooltip label={`Mark ${form.values.complete ? 'in' : ''}complete`}>
+                <Checkbox
+                  size={!isDesktop ? 'sm' : 'xs'}
+                  aria-label="Complete"
+                  radius={'sm'}
+                  styles={{
+                    icon: {
+                      strokeWidth: 4,
+                      color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
+                    },
+                    input: {
+                      backgroundColor: 'transparent',
+                      borderColor: getPriorityDetails(form.values.priority as Priority).colorStyle,
+                      borderWidth: 2,
+                    },
+                  }}
+                  key={form.key('complete')}
+                  {...form.getInputProps('complete')}
+                />
+              </Tooltip>
+
+              <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} />
+
+              <DateInput
+                size="xs"
+                aria-label="Due Date"
+                placeholder="Due Date"
+                leftSection={
+                  <Box c={!taskProps.dateColor ? undefined : `${taskProps.dateColor}.6`}>
+                    <IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                  </Box>
+                }
+                variant="unstyled"
                 styles={{
-                  icon: {
-                    strokeWidth: 4,
-                    color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
-                  },
                   input: {
                     backgroundColor: 'transparent',
-                    borderColor: getPriorityDetails(form.values.priority as Priority).colorStyle,
-                    borderWidth: 2,
+                    fontSize: 'var(--mantine-font-size-sm)',
+                    color: !taskProps.dateColor
+                      ? undefined
+                      : `var(--mantine-color-${taskProps.dateColor}-6)`,
                   },
                 }}
-                key={form.key('complete')}
-                {...form.getInputProps('complete')}
-              />
-            </Tooltip>
-
-            <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} />
-
-            <DateInput
-              size="xs"
-              aria-label="Due Date"
-              placeholder="Due Date"
-              leftSection={
-                <Box c={!taskProps.dateColor ? undefined : `${taskProps.dateColor}.6`}>
-                  <IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-                </Box>
-              }
-              variant="unstyled"
-              styles={{
-                input: {
-                  backgroundColor: 'transparent',
-                  fontSize: 'var(--mantine-font-size-sm)',
-                  color: !taskProps.dateColor
+                valueFormat="DD MMM YYYY"
+                presets={
+                  !isDesktop
                     ? undefined
-                    : `var(--mantine-color-${taskProps.dateColor}-6)`,
-                },
-              }}
-              valueFormat="DD MMM YYYY"
-              presets={
-                !isDesktop
-                  ? undefined
-                  : [
-                      { value: dayjs().format('YYYY-MM-DD'), label: 'Today' },
-                      { value: dayjs().add(1, 'day').format('YYYY-MM-DD'), label: 'Tomorrow' },
-                      { value: dayjs().add(1, 'week').format('YYYY-MM-DD'), label: 'Next week' },
-                      { value: dayjs().add(1, 'month').format('YYYY-MM-DD'), label: 'Next month' },
-                    ]
-              }
-              key={form.key('dueDate')}
-              {...form.getInputProps('dueDate')}
-            />
+                    : [
+                        { value: dayjs().format('YYYY-MM-DD'), label: 'Today' },
+                        { value: dayjs().add(1, 'day').format('YYYY-MM-DD'), label: 'Tomorrow' },
+                        { value: dayjs().add(1, 'week').format('YYYY-MM-DD'), label: 'Next week' },
+                        {
+                          value: dayjs().add(1, 'month').format('YYYY-MM-DD'),
+                          label: 'Next month',
+                        },
+                      ]
+                }
+                key={form.key('dueDate')}
+                {...form.getInputProps('dueDate')}
+              />
+            </Group>
+
+            <MenuPriority />
           </Group>
 
-          <MenuPriority />
-        </Group>
-
-        <Divider />
+          <Divider mt={'xs'} />
+        </Box>
 
         <Stack gap={0}>
           <TextInput

@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { TaskGet } from '@atlas/types/models/task';
-import { Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
-import { IconCheck, IconPlus } from '@tabler/icons-react';
+import { Box, Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import { IconArticle, IconBell, IconCheck, IconPlus, IconRepeat } from '@tabler/icons-react';
 import classes from './task.module.css';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
@@ -17,6 +17,7 @@ import {
 } from '@repo/utils';
 import { Priority } from '@repo/types';
 import MenuContextTask from '../menu/context/task';
+import { ICON_SIZE } from '@repo/constants';
 
 export default function Task({ item }: { item?: Partial<TaskGet> }) {
   const { ready, isDesktop } = useBreakpointFlags();
@@ -135,7 +136,26 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
               </Text>
             </Group>
 
-            <Group justify="end" fz={'sm'} c={'dimmed'} wrap="nowrap" miw={'fit-content'}>
+            <Group
+              justify="end"
+              fz={'sm'}
+              c={'dimmed'}
+              wrap="nowrap"
+              miw={'fit-content'}
+              gap={'xs'}
+            >
+              <Box display={!!item?.description?.trim().length ? undefined : 'none'}>
+                <IconArticle size={ICON_SIZE / 1.2} stroke={2} />
+              </Box>
+
+              {/* <Box>
+                <IconBell size={ICON_SIZE / 1.2} stroke={2} />
+              </Box> */}
+
+              {/* <Box>
+                <IconRepeat size={ICON_SIZE / 1.2} stroke={2} />
+              </Box> */}
+
               {item?.dueDate && (
                 <Text component="span" inherit c={taskProps.dateColor}>
                   {getCalendarDayLabel(item.dueDate)}
