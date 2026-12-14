@@ -2,13 +2,19 @@
 
 import React from 'react';
 import { TaskGet } from '@atlas/types/models/task';
-import { Box, Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import { Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
 import { IconCheck, IconPlus } from '@tabler/icons-react';
 import classes from './task.module.css';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
 import { DEFAULT_NAME } from '@atlas/constants/app';
-import { extractUuidFromParam, getPriorityDetails } from '@repo/utils';
+import {
+  extractUuidFromParam,
+  getCalendarDayLabel,
+  getPriorityDetails,
+  isOverdue,
+  isToday,
+} from '@repo/utils';
 import { Priority } from '@repo/types';
 import MenuContextTask from '../menu/context/task';
 
@@ -36,6 +42,16 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
     } else {
       asideOpen(`task-${item.id}`);
     }
+  };
+
+  const taskProps = {
+    dateColor: !item?.dueDate
+      ? undefined
+      : isToday(item.dueDate)
+        ? 'blue.6'
+        : isOverdue(item.dueDate)
+          ? 'red.6'
+          : undefined,
   };
 
   return (
@@ -104,11 +120,29 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
             )}
           </div>
 
-          <Box flex={1} miw={0} py={5} style={{ cursor: 'pointer' }} onClick={handleOpenTask}>
-            <Text fw={'500'} mt={2} truncate>
-              {!item ? 'Add task' : item.title}
-            </Text>
-          </Box>
+          <Group
+            justify="space-between"
+            wrap="nowrap"
+            flex={1}
+            miw={0}
+            py={5}
+            style={{ cursor: 'pointer' }}
+            onClick={handleOpenTask}
+          >
+            <Group>
+              <Text fw={'500'} mt={2} lineClamp={1}>
+                {!item ? 'Add task' : item.title}
+              </Text>
+            </Group>
+
+            <Group justify="end" fz={'sm'} c={'dimmed'} wrap="nowrap" miw={'fit-content'}>
+              {item?.dueDate && (
+                <Text component="span" inherit c={taskProps.dateColor}>
+                  {getCalendarDayLabel(item.dueDate)}
+                </Text>
+              )}
+            </Group>
+          </Group>
         </Group>
       </Card>
     </MenuContextTask>

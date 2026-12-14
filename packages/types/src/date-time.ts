@@ -3,7 +3,7 @@ import { HourSystem } from './enums';
 export interface FormatOptions {
   locale?: string; // en-US | en-GB
   timezone?: string;
-  format?: 'numeric' | 'short' | 'long' | 'full';
+  format?: 'numeric' | 'extra-short' | 'short' | 'long' | 'full';
   hourSystem?: HourSystem;
 }
 

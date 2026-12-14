@@ -18,14 +18,18 @@ export const getRegionalDate = (
   const { locale = 'en-GB', format = 'short', timezone, hourSystem } = options;
 
   // Centralized format definitions
-  const formatOptions: Record<typeof format, Intl.DateTimeFormatOptions> = {
+  const formatOptions: Record<NonNullable<FormatOptions['format']>, Intl.DateTimeFormatOptions> = {
+    'extra-short': { month: 'short', day: 'numeric' },
     short: { year: 'numeric', month: 'short', day: 'numeric' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
     full: { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' },
     numeric: { year: 'numeric', month: '2-digit', day: '2-digit' },
   };
 
-  const dateFormatter = new Intl.DateTimeFormat(locale, formatOptions[format]);
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    ...formatOptions[format],
+    ...(timezone ? { timeZone: timezone } : {}),
+  });
   const timeFormatter = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
@@ -117,6 +121,67 @@ export const getRelativeTime = (
 
   const years = Math.round(diffSec / 31536000);
   return rtf.format(years, 'year');
+};
+
+export interface CalendarDayOptions {
+  locale?: string;
+  timezone?: string;
+  fallbackFormat?: 'extra-short' | 'short' | 'long';
+  allowFuture?: boolean;
+}
+
+const getCalendarParts = (date: Date, locale: string, timeZone?: string) => {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    ...(timeZone ? { timeZone } : {}),
+  });
+
+  const parts = formatter.formatToParts(date);
+  const year = Number(parts.find((p) => p.type === 'year')?.value);
+  const month = Number(parts.find((p) => p.type === 'month')?.value);
+  const day = Number(parts.find((p) => p.type === 'day')?.value);
+
+  // Represent the calendar date as UTC midnight so day differences are exact
+  return Date.UTC(year, month - 1, day);
+};
+
+export const getCalendarDayLabel = (
+  input: Date | string,
+  options: CalendarDayOptions = {},
+): string => {
+  const {
+    locale = 'en-GB',
+    timezone,
+    fallbackFormat = 'extra-short',
+    allowFuture = true,
+  } = options;
+
+  const date = typeof input === 'string' ? new Date(input) : input;
+  if (isNaN(date.getTime())) {
+    throw new Error('Utility Error → Invalid date provided');
+  }
+
+  const now = new Date();
+  let targetDayUtc = getCalendarParts(date, locale, timezone);
+  const todayUtc = getCalendarParts(now, locale, timezone);
+
+  if (!allowFuture && targetDayUtc > todayUtc) {
+    targetDayUtc = todayUtc;
+  }
+
+  const diffDays = Math.round((targetDayUtc - todayUtc) / 86_400_000);
+
+  if (diffDays === 0) return 'Today';
+  if (diffDays === -1) return 'Yesterday';
+  if (diffDays === 1) return 'Tomorrow';
+
+  return getRegionalDate(date, {
+    locale,
+    timezone,
+    format: fallbackFormat,
+  }).date;
 };
 
 /**
