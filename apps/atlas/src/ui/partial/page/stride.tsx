@@ -13,6 +13,7 @@ import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
 import { TaskGet } from '@atlas/types/models/task';
 import { IconCircleCheckFilled } from '@tabler/icons-react';
+import { isOverdue, isToday, isWithinNext7Days } from '@repo/utils';
 
 export default function Sride() {
   const { searchParams } = useUrlParams();
@@ -28,8 +29,24 @@ export default function Sride() {
       const tasksInbox = data.filter((ti) => !ti.taskListId);
       resolvedTasks = tasksInbox;
       break;
+    case defaultLists[1]:
+      const tasksDueToday = data.filter((ti) => ti.dueDate && isToday(ti.dueDate));
+      resolvedTasks = tasksDueToday;
+      break;
+    case defaultLists[2]:
+      const tasksUpcoming = data.filter(
+        (ti) => ti.dueDate && !isToday(ti.dueDate) && isWithinNext7Days(ti.dueDate),
+      );
+      resolvedTasks = tasksUpcoming;
+      break;
+    case defaultLists[3]:
+      const tasksOverdue = data.filter((ti) => ti.dueDate && isOverdue(ti.dueDate));
+      resolvedTasks = tasksOverdue;
+      break;
 
     default:
+      const tasksList = data.filter((ti) => ti.taskListId && ti.taskListId == taskList);
+      resolvedTasks = tasksList;
       break;
   }
 
@@ -39,24 +56,8 @@ export default function Sride() {
         <PartialHome />
       </Box>
 
-      <Box display={!taskList || defaultLists.includes(taskList) ? 'none' : undefined}>
-        <PartialTaskList tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[0] ? undefined : 'none'}>
+      <Box display={taskList ? undefined : 'none'}>
         <PartialTaskList tasks={resolvedTasks} />
-      </Box>
-
-      <Box display={taskList == defaultLists[1] ? undefined : 'none'}>
-        <PartialTaskList tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[2] ? undefined : 'none'}>
-        <PartialTaskList tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[3] ? undefined : 'none'}>
-        <PartialTaskList tasks={[]} />
       </Box>
     </>
   );
