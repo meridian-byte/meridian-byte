@@ -2,17 +2,31 @@
 
 import React from 'react';
 import { TaskGet } from '@atlas/types/models/task';
-import { Box, Card, Checkbox, Grid, GridCol, Group, Text, ThemeIcon } from '@mantine/core';
-import { ICON_SIZE, ICON_WRAPPER_SIZE } from '@repo/constants';
+import { Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
 import { IconCheck, IconPlus } from '@tabler/icons-react';
 import classes from './task.module.css';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
-import { useAppshellActions } from '@repo/hooks';
+import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
 import { DEFAULT_NAME } from '@atlas/constants/app';
+import {
+  extractUuidFromParam,
+  getCalendarDayLabel,
+  getPriorityDetails,
+  isOverdue,
+  isToday,
+} from '@repo/utils';
+import { Priority } from '@repo/types';
+import MenuContextTask from '../menu/context/task';
 
 export default function Task({ item }: { item?: Partial<TaskGet> }) {
-  const { asideOpen } = useAppshellActions();
-  const { loading, error, editTask } = useCrudTasks();
+  const { ready, isDesktop } = useBreakpointFlags();
+  const { loading, error, editTask, deleteTask } = useCrudTasks();
+  const { aside, asideOpen } = useAppshellActions();
+  const taskId = extractUuidFromParam(aside || '');
+
+  if (!ready) {
+    return null;
+  }
 
   const handleChange = async (v: boolean) => {
     if (loading && error) return;
@@ -20,69 +34,117 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
     await editTask({ id: item.id as string, updates: { complete: v } });
   };
 
+  const handleOpenTask = () => {
+    if (loading || error) return;
+
+    if (!item) {
+      asideOpen(DEFAULT_NAME.ASIDE.NEW.TASK);
+    } else {
+      asideOpen(`task-${item.id}`);
+    }
+  };
+
+  const taskProps = {
+    dateColor: !item?.dueDate
+      ? undefined
+      : isToday(item.dueDate)
+        ? 'blue.6'
+        : isOverdue(item.dueDate)
+          ? 'red.6'
+          : undefined,
+  };
+
   return (
-    <Card className={classes.card} px={{ base: 'sm' }} py={0}>
-      <Grid gap={0} align="center">
-        <GridCol span={{ base: 1.5, xs: 1, sm: 0.7 }}>
-          {!item ? (
-            <Group>
-              <ThemeIcon
-                size={ICON_WRAPPER_SIZE / 1.3}
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  if (loading || error) return;
-                  asideOpen(DEFAULT_NAME.ASIDE.NEW.TASK);
-                }}
-              >
-                <IconPlus size={ICON_SIZE / 1.3} stroke={3} />
-              </ThemeIcon>
-            </Group>
-          ) : (
-            <Checkbox
-              aria-label="Complete"
-              icon={IconCheck}
-              styles={{
-                icon: {
-                  strokeWidth: 4,
-                  marginTop: -1,
-                  color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
-                },
-                input: {
-                  backgroundColor: 'transparent',
-                  borderColor: 'var(--mantine-color-default-border)',
-                  borderWidth: 2,
-                  width: ICON_WRAPPER_SIZE / 1.3,
-                  height: ICON_WRAPPER_SIZE / 1.3,
-                },
-              }}
-              checked={item.complete}
-              onChange={(event) => {
-                handleChange(event.currentTarget.checked);
-              }}
-            />
-          )}
-        </GridCol>
+    <MenuContextTask
+      item={item}
+      actions={{
+        edit: handleOpenTask,
+        delete: async () => {
+          if (item?.id) deleteTask(item.id);
+        },
+      }}
+    >
+      <Card
+        className={classes.card}
+        px={{ base: 'sm' }}
+        py={0}
+        bg={
+          item
+            ? taskId == item.id
+              ? 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'
+              : undefined
+            : 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'
+        }
+      >
+        <Group wrap="nowrap" gap={'sm'}>
+          <div style={{ flexShrink: 0 }}>
+            {!item ? (
+              <Group>
+                <ThemeIcon
+                  size={20}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    if (loading || error) return;
+                    asideOpen(DEFAULT_NAME.ASIDE.NEW.TASK);
+                  }}
+                >
+                  <IconPlus size={20 - 6} stroke={3} />
+                </ThemeIcon>
+              </Group>
+            ) : (
+              <Tooltip label={`Mark ${item.complete ? 'in' : ''}complete`}>
+                <Checkbox
+                  size={!isDesktop ? 'sm' : 'xs'}
+                  aria-label="Complete"
+                  radius={'sm'}
+                  icon={IconCheck}
+                  styles={{
+                    icon: {
+                      strokeWidth: 4,
+                      color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
+                    },
+                    input: {
+                      backgroundColor: 'transparent',
+                      borderColor: !item.priority
+                        ? 'light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-4))'
+                        : getPriorityDetails(item.priority as Priority).colorStyle,
+                      borderWidth: 2,
+                    },
+                  }}
+                  checked={item.complete}
+                  onChange={(event) => {
+                    handleChange(event.currentTarget.checked);
+                  }}
+                />
+              </Tooltip>
+            )}
+          </div>
 
-        <GridCol span={{ base: 10.5, xs: 11, sm: 11.3 }}>
-          <Box
-            py={{ base: 'xs' }}
+          <Group
+            justify="space-between"
+            wrap="nowrap"
+            flex={1}
+            miw={0}
+            py={5}
             style={{ cursor: 'pointer' }}
-            onClick={() => {
-              if (loading || error) return;
-
-              if (!item) {
-                asideOpen(DEFAULT_NAME.ASIDE.NEW.TASK);
-              } else {
-                asideOpen(`task-${item.id}`);
-              }
-            }}
+            onClick={handleOpenTask}
           >
-            <Text fw={'500'} mt={1}>
-              {!item ? 'Add task' : item.title}
-            </Text>
-          </Box>
-        </GridCol>
-      </Grid>
-    </Card>
+            <Group>
+              <Text fw={'500'} mt={2} lineClamp={1}>
+                {!item ? 'Add task' : item.title}
+              </Text>
+            </Group>
+
+            <Group justify="end" fz={'sm'} c={'dimmed'} wrap="nowrap" miw={'fit-content'}>
+              {item?.dueDate && (
+                <Text component="span" inherit c={taskProps.dateColor}>
+                  {getCalendarDayLabel(item.dueDate)}
+                </Text>
+              )}
+            </Group>
+          </Group>
+        </Group>
+      </Card>
+    </MenuContextTask>
   );
 }

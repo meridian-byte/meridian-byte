@@ -14,6 +14,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useBreakpointFlags } from '@repo/hooks';
 import { APP_SUBNAMES } from '@atlas/constants/app';
 import { capitalizeWords } from '@repo/utils';
+import { SHELL_VALUES } from '@atlas/constants/values';
 
 export default function FooterMain() {
   const { ready, isDesktop } = useBreakpointFlags();
@@ -26,11 +27,18 @@ export default function FooterMain() {
   }
 
   return (
-    <Group justify={isDesktop ? 'start' : 'center'} gap={isDesktop ? 5 : 'md'}>
+    <Group
+      mih={{
+        base: SHELL_VALUES.FOOTER.HEIGHT.MOBILE - 1,
+        md: SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 1,
+      }}
+      justify={isDesktop ? 'start' : 'center'}
+      gap={isDesktop ? 5 : 'md'}
+    >
       <Tooltip label={'Home'}>
         <ActionIcon
           size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-          variant={'light'}
+          variant={'transparent'}
           color={'gray'}
           onClick={() => {
             if (pathname != '/') {
@@ -54,7 +62,7 @@ export default function FooterMain() {
           <Tooltip key={li.link} label={li.label}>
             <ActionIcon
               size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-              variant={active ? 'filled' : 'light'}
+              variant={active ? 'filled' : 'transparent'}
               color={active ? 'pri' : 'gray'}
               onClick={() => {
                 if (pathname != li.link) {
@@ -71,7 +79,7 @@ export default function FooterMain() {
       <Tooltip label={'More'}>
         <ActionIcon
           size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-          variant={'light'}
+          variant={'transparent'}
           color={'gray'}
         >
           <IconDots size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.5} stroke={ICON_STROKE_WIDTH} />

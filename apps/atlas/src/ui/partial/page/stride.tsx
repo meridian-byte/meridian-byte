@@ -2,17 +2,18 @@
 
 import React from 'react';
 import { DEFAULT_NAME, URL_PARAM_NAME } from '@atlas/constants/app';
-import { useAppshellActions, useUrlParams } from '@repo/hooks';
-import { Box, Stack, Title } from '@mantine/core';
-import { capitalizeWords } from '@repo/utils';
+import { useBreakpointFlags, useUrlParams } from '@repo/hooks';
+import { Box, Divider, Group, Stack, ThemeIcon, Title } from '@mantine/core';
 import { LayoutSection } from '@repo/ui';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import CardTask from '@atlas/ui/card/task';
-import { SECTION_SPACING } from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import PartialLoading from '../section/loading';
 import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
 import { TaskGet } from '@atlas/types/models/task';
+import { IconCircleCheckFilled } from '@tabler/icons-react';
+import { isOverdue, isToday, isWithinNext7Days } from '@repo/utils';
 
 export default function Sride() {
   const { searchParams } = useUrlParams();
@@ -28,8 +29,24 @@ export default function Sride() {
       const tasksInbox = data.filter((ti) => !ti.taskListId);
       resolvedTasks = tasksInbox;
       break;
+    case defaultLists[1]:
+      const tasksDueToday = data.filter((ti) => ti.dueDate && isToday(ti.dueDate));
+      resolvedTasks = tasksDueToday;
+      break;
+    case defaultLists[2]:
+      const tasksUpcoming = data.filter(
+        (ti) => ti.dueDate && !isToday(ti.dueDate) && isWithinNext7Days(ti.dueDate),
+      );
+      resolvedTasks = tasksUpcoming;
+      break;
+    case defaultLists[3]:
+      const tasksOverdue = data.filter((ti) => ti.dueDate && isOverdue(ti.dueDate));
+      resolvedTasks = tasksOverdue;
+      break;
 
     default:
+      const tasksList = data.filter((ti) => ti.taskListId && ti.taskListId == taskList);
+      resolvedTasks = tasksList;
       break;
   }
 
@@ -39,24 +56,8 @@ export default function Sride() {
         <PartialHome />
       </Box>
 
-      <Box display={!taskList || defaultLists.includes(taskList) ? 'none' : undefined}>
-        <PartialTaskList title={taskList || ''} tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[0] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[0])} tasks={resolvedTasks} />
-      </Box>
-
-      <Box display={taskList == defaultLists[1] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[1])} tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[2] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[2])} tasks={[]} />
-      </Box>
-
-      <Box display={taskList == defaultLists[3] ? undefined : 'none'}>
-        <PartialTaskList title={capitalizeWords(defaultLists[3])} tasks={[]} />
+      <Box display={taskList ? undefined : 'none'}>
+        <PartialTaskList tasks={resolvedTasks} />
       </Box>
     </>
   );
@@ -77,17 +78,23 @@ function PartialHome() {
   );
 }
 
-function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskGet>[] }) {
+function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
+  const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error } = useCrudTasks();
+
+  if (!ready) {
+    // Must not render wrong layout before client knows viewport
+    return null;
+  }
 
   const tasksComplete = tasks.filter((ti) => ti.complete);
   const tasksIncomplete = tasks.filter((ti) => !ti.complete);
 
   return (
-    <LayoutSection containerized={'sm'} padded>
-      <Stack gap={SECTION_SPACING}>
+    <LayoutSection containerized={false}>
+      <Stack>
         <Stack>
-          <Title fz={'xl'}>{title}</Title>
+          <PartialTaskAdd />
 
           <div>
             {loading ? (
@@ -97,19 +104,37 @@ function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskG
             ) : !tasksIncomplete.length ? (
               <PartialEmpty />
             ) : (
-              tasksIncomplete.map((ti) => (
+              tasksIncomplete.map((ti, i) => (
                 <div key={ti.id}>
+                  {i > 0 && (
+                    <Box px={'xs'}>
+                      <Divider />
+                    </Box>
+                  )}
                   <CardTask item={ti} />
                 </div>
               ))
             )}
           </div>
-
-          <PartialTaskAdd />
         </Stack>
 
         <Stack display={!tasksComplete.length ? 'none' : undefined}>
-          <Title fz={'xl'}>{'Complete'}</Title>
+          <Group gap={'xs'} wrap="nowrap">
+            <ThemeIcon
+              color="gray"
+              variant={'subtle'}
+              size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+            >
+              <IconCircleCheckFilled
+                size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                stroke={ICON_STROKE_WIDTH}
+              />
+            </ThemeIcon>
+
+            <Title order={2} fz={'lg'}>
+              {'Complete'}
+            </Title>
+          </Group>
 
           <div>
             {loading ? (
@@ -117,8 +142,13 @@ function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskG
             ) : error ? (
               <PartialError />
             ) : (
-              tasksComplete.map((ti) => (
+              tasksComplete.map((ti, i) => (
                 <div key={ti.id}>
+                  {i > 0 && (
+                    <Box px={'xs'}>
+                      <Divider />
+                    </Box>
+                  )}
                   <CardTask item={ti} />
                 </div>
               ))
@@ -131,10 +161,12 @@ function PartialTaskList({ title, tasks }: { title: string; tasks: Partial<TaskG
 }
 
 function PartialTaskAdd() {
-  const { aside } = useAppshellActions();
+  // const { aside } = useAppshellActions();
 
   return (
-    <Box opacity={aside == DEFAULT_NAME.ASIDE.NEW.TASK ? 0 : 1}>
+    <Box
+    // opacity={aside == DEFAULT_NAME.ASIDE.NEW.TASK ? 0 : 1}
+    >
       <CardTask />
     </Box>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, Center, Stack, Title } from '@mantine/core';
+import { Box, Center } from '@mantine/core';
 import { useAppshellActions } from '@repo/hooks';
 import FormTask from '@atlas/ui/form/task';
 import { SECTION_SPACING } from '@repo/constants';
@@ -12,8 +12,6 @@ import PartialLoading from './section/loading';
 import PartialError from './section/error';
 
 export default function Aside() {
-  // const { searchParams } = useUrlParams();
-  // const taskList = searchParams.get(URL_PARAM_NAME.APP.TASK_LIST);
   const { aside } = useAppshellActions();
 
   const itemId = extractUuidFromParam(aside || '');
@@ -30,20 +28,14 @@ export default function Aside() {
 
   return (
     <>
-      <Box display={aside.includes('task') ? undefined : 'none'}>
-        <Stack>
-          <Title order={2} fz={'md'} visibleFrom="md">
-            {!task ? 'New Task' : 'Edit Task'}
-          </Title>
-
-          {loading ? (
-            <PartialLoading />
-          ) : error ? (
-            <PartialError />
-          ) : (
-            <div>{!task ? <FormTask /> : <FormTask initialValues={task} />}</div>
-          )}
-        </Stack>
+      <Box display={aside.includes('task') ? undefined : 'none'} h={'100%'}>
+        {loading ? (
+          <PartialLoading />
+        ) : error ? (
+          <PartialError />
+        ) : (
+          <div>{!task ? <FormTask /> : <FormTask initialValues={task} />}</div>
+        )}
       </Box>
     </>
   );

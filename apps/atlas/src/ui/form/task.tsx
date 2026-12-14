@@ -1,16 +1,22 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
+  ActionIcon,
   Box,
   Button,
   Checkbox,
   Divider,
   Group,
+  Menu,
+  MenuDropdown,
+  MenuItem,
+  MenuTarget,
   Select,
   Stack,
   Textarea,
   TextInput,
+  Tooltip,
 } from '@mantine/core';
 import { hasLength, useForm } from '@mantine/form';
 import { TaskGet } from '@atlas/types/models/task';
@@ -18,18 +24,19 @@ import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import {
   IconCalendarFilled,
   IconCategoryFilled,
+  IconFlagFilled,
   IconLabelImportantFilled,
-  IconTextSize,
 } from '@tabler/icons-react';
-import { ICON_SIZE, ICON_STROKE_WIDTH } from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { useAppshellActions, useBreakpointFlags, useUrlParams } from '@repo/hooks';
 import { APP_SUBNAMES, DEFAULT_NAME, URL_PARAM_NAME } from '@atlas/constants/app';
 import { useRouter } from 'next/navigation';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import { Priority } from '@repo/types';
-import { capitalizeWords } from '@repo/utils';
+import { capitalizeWords, getPriorityDetails } from '@repo/utils';
 import { DateInput } from '@mantine/dates';
 import dayjs from 'dayjs';
+import { useDebouncedCallback } from '@mantine/hooks';
 
 export default function Task({ initialValues }: { initialValues?: Partial<TaskGet> }) {
   const router = useRouter();
@@ -39,7 +46,6 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
 
   const { ready, isDesktop } = useBreakpointFlags();
   const { aside, asideClose } = useAppshellActions();
-  const [closeOnFinish, setCloseOnFinish] = useState(!isDesktop ? true : true);
 
   const { loading, error, addTask, editTask } = useCrudTasks();
 
@@ -52,7 +58,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     dueDate: initialValues?.dueDate || '',
     complete: initialValues?.complete || false,
     priority: initialValues?.priority || 'NOT_URGENT_UNIMPORTANT',
-    taskListId: initialValues?.taskListId || '',
+    taskListId: initialValues?.taskListId || DEFAULT_NAME.TASK_LIST.INBOX,
   } as Partial<TaskGet>;
 
   const form = useForm({
@@ -69,10 +75,19 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     if (loading) return;
     if (error) return;
 
+    const resolvedValues = {
+      ...v,
+      // make sure not to pass actual default name to id property
+      taskListId: v.taskListId == DEFAULT_NAME.TASK_LIST.INBOX ? '' : v.taskListId,
+    };
+
     if (!v.id) {
-      await addTask(v);
+      await addTask(resolvedValues);
     } else {
-      await editTask({ id: v.id as string, updates: v });
+      await editTask({
+        id: v.id as string,
+        updates: resolvedValues,
+      });
     }
 
     form.reset();
@@ -83,10 +98,14 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       router.push(`${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${resolvedTaskList}`);
     }
 
-    if (closeOnFinish) {
+    if (!isDesktop) {
       asideClose();
     }
   };
+
+  const handleSubmitDebounced = useDebouncedCallback(async (vd: typeof form.values) => {
+    handleSubmit(vd);
+  }, 500);
 
   useEffect(() => {
     if (aside === undefined) return;
@@ -94,8 +113,11 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     if (error) return;
 
     const needsAction = JSON.stringify(form.values) != JSON.stringify(defaultValues);
+
     if (needsAction) {
       form.setValues(defaultValues);
+      if (form.isTouched()) form.resetTouched();
+      if (form.isDirty()) form.resetDirty();
     }
   }, [initialValues]);
 
@@ -103,166 +125,253 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     if (aside === undefined) return;
     if (loading) return;
     if (error) return;
-    if (!!aside) return;
     if (!ready) return;
-    if (isDesktop) return;
+    if (!form.values?.id) return;
+    if (!form.isTouched()) return;
 
-    const needsAction = form.isTouched();
-
-    if (needsAction) {
-      if (form.values.id) {
-        handleSubmit(form.values);
-      }
+    // auto update values on desktop form change
+    if (isDesktop) {
+      if (!aside) return;
+      handleSubmitDebounced(form.values);
+      return;
     }
-  }, [ready, aside]);
+
+    // auto update values on mobile drawer close
+    if (!isDesktop) {
+      if (!!aside) return;
+      handleSubmitDebounced(form.values);
+      return;
+    }
+  }, [ready, aside, form.values]);
 
   if (!ready) {
     return null;
   }
 
+  function MenuPriority() {
+    const resolvedProps = {
+      icon: IconLabelImportantFilled,
+    };
+
+    return (
+      <Menu shadow="md" width={200}>
+        <MenuTarget>
+          <span>
+            <ActionIcon
+              size={ICON_WRAPPER_SIZE}
+              color="gray"
+              variant="subtle"
+              c={
+                !form.values.priority
+                  ? undefined
+                  : `${getPriorityDetails(form.values.priority as Priority).color}.6`
+              }
+            >
+              <IconFlagFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+            </ActionIcon>
+          </span>
+        </MenuTarget>
+
+        <MenuDropdown>
+          {taskPriorites.map((pi) => (
+            <MenuItem
+              key={pi.value}
+              onClick={() => {
+                form.setFieldValue('priority', pi.value);
+              }}
+              leftSection={
+                <Box component="span" c={`${getPriorityDetails(pi.value).color}.6`}>
+                  <resolvedProps.icon size={ICON_SIZE} />
+                </Box>
+              }
+            >
+              {formatPriority(pi.value).full}
+            </MenuItem>
+          ))}
+        </MenuDropdown>
+      </Menu>
+    );
+  }
+
   return (
-    <form onSubmit={form.onSubmit(async (values) => await handleSubmit(values))} noValidate>
-      <Stack gap={!isDesktop ? 0 : 'xs'} data-autofocus>
-        <TextInput
-          required
-          aria-label="Title"
-          placeholder="Title"
-          leftSection={
-            !isDesktop ? undefined : <IconTextSize size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
-          }
-          variant={!isDesktop ? 'unstyled' : undefined}
-          styles={
-            isDesktop
-              ? undefined
-              : {
+    <form
+      onSubmit={form.onSubmit(async (values) => await handleSubmit(values))}
+      noValidate
+      data-autofocus
+    >
+      <Stack gap={'xs'}>
+        <Group justify="space-between" wrap="nowrap">
+          <Group gap={'xs'} wrap="nowrap">
+            <Tooltip label={`Mark ${form.values.complete ? 'in' : ''}complete`}>
+              <Checkbox
+                size={!isDesktop ? 'sm' : 'xs'}
+                aria-label="Complete"
+                radius={'sm'}
+                styles={{
+                  icon: {
+                    strokeWidth: 4,
+                    color: 'light-dark(var(--mantine-color-pri-4), var(--mantine-color-pri-6))',
+                  },
                   input: {
                     backgroundColor: 'transparent',
-                    fontWeight: 500,
-                    fontSize: 'var(--mantine-font-size-lg)',
+                    borderColor: getPriorityDetails(form.values.priority as Priority).colorStyle,
+                    // borderColor:
+                    //   'light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-4))',
+                    borderWidth: 2,
                   },
-                }
-          }
-          key={form.key('title')}
-          {...form.getInputProps('title')}
-        />
+                }}
+                key={form.key('complete')}
+                {...form.getInputProps('complete')}
+              />
+            </Tooltip>
 
-        <Textarea
-          aria-label="Description"
-          placeholder="Description"
-          variant={!isDesktop ? 'unstyled' : undefined}
-          styles={
-            isDesktop
-              ? undefined
-              : {
-                  input: {
-                    backgroundColor: 'transparent',
-                    fontWeight: 500,
-                    fontSize: 'var(--mantine-font-size-md)',
-                    color: 'var(--mantine-color-dark-2)',
-                  },
-                }
-          }
-          minRows={!isDesktop ? 1 : 3}
-          maxRows={5}
-          autosize
-          key={form.key('description')}
-          {...form.getInputProps('description')}
-        />
+            <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} />
 
-        <Stack gap={'xs'} mt={{ base: 'xs', md: 0 }}>
-          <Divider />
-
-          <Select
-            aria-label="Task List"
-            placeholder="Task List"
-            leftSection={<IconCategoryFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
-            limit={10}
-            comboboxProps={{ withinPortal: false }}
-            searchable
-            nothingFoundMessage={
-              <Box py={'xl'}>
-                <span>No task list found.</span>
-              </Box>
-            }
-            clearable
-            clearSectionMode="clear"
-            data={data.map((di) => {
-              return { label: di.title, value: di.id };
-            })}
-            key={form.key('taskListId')}
-            {...form.getInputProps('taskListId')}
-          />
-
-          <Select
-            aria-label="Priority"
-            placeholder="Priority"
-            leftSection={<IconLabelImportantFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
-            limit={10}
-            comboboxProps={{ withinPortal: false }}
-            data={[
-              {
-                label: formatPriority(Priority.URGENT_IMPORTANT),
-                value: Priority.URGENT_IMPORTANT,
-              },
-              {
-                label: formatPriority(Priority.URGENT_UNIMPORTANT),
-                value: Priority.URGENT_UNIMPORTANT,
-              },
-              {
-                label: formatPriority(Priority.NOT_URGENT_IMPORTANT),
-                value: Priority.NOT_URGENT_IMPORTANT,
-              },
-              {
-                label: formatPriority(Priority.NOT_URGENT_UNIMPORTANT),
-                value: Priority.NOT_URGENT_UNIMPORTANT,
-              },
-            ]}
-            key={form.key('priority')}
-            {...form.getInputProps('priority')}
-          />
-
-          <DateInput
-            required
-            aria-label="Due Date"
-            placeholder="Due Date"
-            leftSection={<IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
-            valueFormat="DD MMM YYYY"
-            presets={
-              !isDesktop
-                ? undefined
-                : [
-                    { value: dayjs().format('YYYY-MM-DD'), label: 'Today' },
-                    { value: dayjs().add(1, 'day').format('YYYY-MM-DD'), label: 'Tomorrow' },
-                    { value: dayjs().add(1, 'week').format('YYYY-MM-DD'), label: 'Next week' },
-                    { value: dayjs().add(1, 'month').format('YYYY-MM-DD'), label: 'Next month' },
-                  ]
-            }
-            key={form.key('dueDate')}
-            {...form.getInputProps('dueDate')}
-          />
-
-          {isDesktop && (
-            <Checkbox
-              mt={'md'}
-              label="Close when done"
-              checked={closeOnFinish}
-              onChange={(event) => setCloseOnFinish(event.currentTarget.checked)}
+            <DateInput
+              size="xs"
+              aria-label="Due Date"
+              placeholder="Due Date"
+              leftSection={<IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
+              variant="unstyled"
+              styles={{
+                input: { backgroundColor: 'transparent', fontSize: 'var(--mantine-font-size-sm)' },
+              }}
+              valueFormat="DD MMM YYYY"
+              presets={
+                !isDesktop
+                  ? undefined
+                  : [
+                      { value: dayjs().format('YYYY-MM-DD'), label: 'Today' },
+                      { value: dayjs().add(1, 'day').format('YYYY-MM-DD'), label: 'Tomorrow' },
+                      { value: dayjs().add(1, 'week').format('YYYY-MM-DD'), label: 'Next week' },
+                      { value: dayjs().add(1, 'month').format('YYYY-MM-DD'), label: 'Next month' },
+                    ]
+              }
+              key={form.key('dueDate')}
+              {...form.getInputProps('dueDate')}
             />
-          )}
+          </Group>
 
-          {(!initialValues || isDesktop) && (
+          <MenuPriority />
+        </Group>
+
+        <Divider />
+
+        <Stack gap={0}>
+          <TextInput
+            required
+            aria-label="Title"
+            placeholder="Title"
+            variant={'unstyled'}
+            styles={{
+              input: {
+                backgroundColor: 'transparent',
+                fontWeight: 'bold',
+                fontSize: 'var(--mantine-font-size-lg)',
+              },
+            }}
+            key={form.key('title')}
+            {...form.getInputProps('title')}
+          />
+
+          <Textarea
+            aria-label="Description"
+            placeholder="Description"
+            variant={'unstyled'}
+            styles={{
+              input: {
+                backgroundColor: 'transparent',
+                fontWeight: 500,
+                fontSize: 'var(--mantine-font-size-sm)',
+                color: 'var(--mantine-color-dark-2)',
+              },
+            }}
+            minRows={!isDesktop ? 1 : 5}
+            autosize
+            key={form.key('description')}
+            {...form.getInputProps('description')}
+          />
+        </Stack>
+
+        {!form.values?.id && (
+          <>
+            <Divider />
+
             <Group justify="flex-end">
               <Button type="submit" size="xs">
                 {!initialValues ? 'Add' : 'Update'}
               </Button>
             </Group>
-          )}
-        </Stack>
+          </>
+        )}
+
+        <Group justify="space-between">
+          <Group>
+            <Select
+              size="xs"
+              aria-label="Task List"
+              placeholder="Task List"
+              leftSection={<IconCategoryFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
+              rightSection={null}
+              variant="unstyled"
+              styles={{
+                input: { backgroundColor: 'transparent', fontSize: 'var(--mantine-font-size-sm)' },
+              }}
+              // w={200}
+              limit={10}
+              // comboboxProps={{ withinPortal: false }}
+              searchable
+              nothingFoundMessage={
+                <Box py={'xl'}>
+                  <span>No task list found.</span>
+                </Box>
+              }
+              // clearable
+              // clearSectionMode="clear"
+              data={[
+                {
+                  label: capitalizeWords(DEFAULT_NAME.TASK_LIST.INBOX),
+                  value: DEFAULT_NAME.TASK_LIST.INBOX,
+                },
+                ...data.map((di) => {
+                  return { label: di.title, value: di.id };
+                }),
+              ]}
+              key={form.key('taskListId')}
+              {...form.getInputProps('taskListId')}
+            />
+          </Group>
+
+          {/* <Group justify="end">task actions</Group> */}
+        </Group>
       </Stack>
     </form>
   );
 }
 
+const taskPriorites = [
+  {
+    label: formatPriority(Priority.URGENT_IMPORTANT),
+    value: Priority.URGENT_IMPORTANT,
+  },
+  {
+    label: formatPriority(Priority.NOT_URGENT_IMPORTANT),
+    value: Priority.NOT_URGENT_IMPORTANT,
+  },
+  {
+    label: formatPriority(Priority.URGENT_UNIMPORTANT),
+    value: Priority.URGENT_UNIMPORTANT,
+  },
+  {
+    label: formatPriority(Priority.NOT_URGENT_UNIMPORTANT),
+    value: Priority.NOT_URGENT_UNIMPORTANT,
+  },
+];
+
 function formatPriority(v: Priority) {
-  return capitalizeWords(v.replaceAll('_', ' '));
+  const label = getPriorityDetails(v).label;
+  return {
+    full: label,
+    short: `${label[0]}${label[label.length - 1]}`,
+  };
 }
