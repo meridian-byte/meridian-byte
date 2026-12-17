@@ -13,7 +13,8 @@ import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
 import { TaskGet } from '@atlas/types/models/task';
 import { IconCircleCheckFilled } from '@tabler/icons-react';
-import { isOverdue, isToday, isWithinNext7Days } from '@repo/utils';
+import { isOverdue, isToday, isWithinNext7Days, sortArray } from '@repo/utils';
+import { useViewStride } from '@atlas/hooks/view';
 
 export default function Sride() {
   const { searchParams } = useUrlParams();
@@ -81,6 +82,7 @@ function PartialHome() {
 function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
   const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error } = useCrudTasks();
+  const { sortValue } = useViewStride();
 
   if (!ready) {
     // Must not render wrong layout before client knows viewport
@@ -89,6 +91,16 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
 
   const tasksComplete = tasks.filter((ti) => ti.complete);
   const tasksIncomplete = tasks.filter((ti) => !ti.complete);
+
+  const sortedTasksComplete =
+    !sortValue?.value || !sortValue?.order
+      ? tasksComplete
+      : sortArray(tasksComplete, (i) => i[sortValue.value as keyof TaskGet], sortValue.order);
+
+  const sortedTasksIncomplete =
+    !sortValue?.value || !sortValue?.order
+      ? tasksIncomplete
+      : sortArray(tasksIncomplete, (i) => i[sortValue.value as keyof TaskGet], sortValue.order);
 
   return (
     <LayoutSection containerized={false}>
@@ -104,7 +116,7 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : !tasksIncomplete.length ? (
               <PartialEmpty />
             ) : (
-              tasksIncomplete.map((ti, i) => (
+              sortedTasksIncomplete.map((ti, i) => (
                 <div key={ti.id}>
                   {i > 0 && (
                     <Box px={'xs'}>
@@ -142,7 +154,7 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : error ? (
               <PartialError />
             ) : (
-              tasksComplete.map((ti, i) => (
+              sortedTasksComplete.map((ti, i) => (
                 <div key={ti.id}>
                   {i > 0 && (
                     <Box px={'xs'}>
