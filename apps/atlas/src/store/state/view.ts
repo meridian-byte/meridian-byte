@@ -2,12 +2,12 @@ import { Order } from '@repo/types';
 import { create } from 'zustand';
 
 export type ViewSortValue = { value: string | null; order: Order | null };
-export type GroupObject = ViewSortValue['value'];
+export type ViewGroupValue = ViewSortValue['value'];
 
 export type View = {
   stride: {
     sortBy: ViewSortValue;
-    groupBy: GroupObject;
+    groupBy: ViewGroupValue;
   };
 };
 
@@ -20,6 +20,9 @@ interface ViewState {
 
   setSortStride: (v: ViewSortValue) => void;
   clearSortStride: () => void;
+
+  setGroupStride: (v: ViewGroupValue) => void;
+  clearGroupStride: () => void;
 }
 
 /**
@@ -75,6 +78,40 @@ export const useStoreView = create<ViewState>((set) => ({
             ...state.view.stride,
             groupBy: state.view.stride.groupBy,
             sortBy: { value: null, order: null },
+          },
+        },
+      };
+    });
+  },
+
+  setGroupStride: (v: ViewGroupValue) => {
+    set((state) => {
+      if (!state.view) return state;
+
+      return {
+        view: {
+          ...state.view,
+          stride: {
+            ...state.view.stride,
+            sortBy: state.view.stride.sortBy,
+            groupBy: v,
+          },
+        },
+      };
+    });
+  },
+
+  clearGroupStride: () => {
+    set((state) => {
+      if (!state.view) return state;
+
+      return {
+        view: {
+          ...state.view,
+          stride: {
+            ...state.view.stride,
+            sortBy: state.view.stride.sortBy,
+            groupBy: null,
           },
         },
       };

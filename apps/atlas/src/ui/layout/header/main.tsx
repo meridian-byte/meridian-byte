@@ -15,6 +15,7 @@ import { strideLinks } from '@atlas/constants/links';
 import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import { SHELL_VALUES } from '@atlas/constants/values';
 import MenuSort from '@atlas/ui/menu/sort';
+import MenuGroup from '@atlas/ui/menu/group';
 
 export default function HeaderMain() {
   const { ready, isDesktop } = useBreakpointFlags();
@@ -94,6 +95,7 @@ export default function HeaderMain() {
           <ButtonAppshellAside options={{ hideWhenOpen: true }} />
 
           <MenuSort />
+          <MenuGroup />
         </Group>
       </Group>
 

@@ -5,5 +5,16 @@ export const useViewStride = () => {
   const setSort = useStoreView((s) => s.setSortStride);
   const clearSort = useStoreView((s) => s.clearSortStride);
 
-  return { sortValue, setSort, clearSort };
+  const groupValue = useStoreView((s) => s.view && s.view.stride.groupBy);
+  const setGroup = useStoreView((s) => s.setGroupStride);
+  const clearGroup = useStoreView((s) => s.clearGroupStride);
+
+  return {
+    sortValue,
+    setSort,
+    clearSort,
+    groupValue,
+    setGroup,
+    clearGroup,
+  };
 };
