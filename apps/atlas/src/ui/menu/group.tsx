@@ -23,12 +23,16 @@ import { IconCheck, IconSectionFilled } from '@tabler/icons-react';
 export default function Group() {
   const { ready, isDesktop } = useBreakpointFlags();
 
-  const { groupValue, setGroup } = useViewStride();
+  const { viewValue, groupValue, setGroup } = useViewStride();
 
   const handleGroupClick = (pName?: string) => {
     const resolvedValue: ViewGroupValue = !pName ? null : pName;
+
     setGroup(resolvedValue);
-    saveToLocalStorage(STORAGE_NAME.VIEW.STRIDE, { groupBy: resolvedValue });
+
+    if (viewValue) {
+      saveToLocalStorage(STORAGE_NAME.VIEW.STRIDE, { ...viewValue, groupBy: resolvedValue });
+    }
   };
 
   useEffect(() => {
@@ -48,6 +52,7 @@ export default function Group() {
           <Tooltip label={'Group items'}>
             <ActionIcon
               color="gray"
+              c={!groupValue ? undefined : 'pri'}
               variant={'subtle'}
               size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
             >

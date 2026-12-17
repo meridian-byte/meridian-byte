@@ -25,7 +25,7 @@ import { ViewSortValue } from '@atlas/store/state/view';
 export default function Sort() {
   const { ready, isDesktop } = useBreakpointFlags();
 
-  const { sortValue, setSort } = useViewStride();
+  const { viewValue, sortValue, setSort } = useViewStride();
 
   const handleSortClick = (pName?: string) => {
     const resolvedValue: ViewSortValue = !pName
@@ -41,7 +41,10 @@ export default function Sort() {
         };
 
     setSort(resolvedValue);
-    saveToLocalStorage(STORAGE_NAME.VIEW.STRIDE, { sortBy: resolvedValue });
+
+    if (viewValue) {
+      saveToLocalStorage(STORAGE_NAME.VIEW.STRIDE, { ...viewValue, sortBy: resolvedValue });
+    }
   };
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export default function Sort() {
 
   return (
     <div style={{ overflow: 'hidden' }}>
-      <Menu shadow="xs">
+      <Menu shadow="xs" width={160}>
         <MenuTarget>
           <Tooltip label={'Sort items'}>
             <ActionIcon
