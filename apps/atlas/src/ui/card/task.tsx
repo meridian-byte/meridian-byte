@@ -131,7 +131,7 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
             onClick={handleOpenTask}
           >
             <Group>
-              <Text fw={'500'} mt={2} lineClamp={1}>
+              <Text mt={2} lineClamp={1}>
                 {!item ? 'Add task' : item.title}
               </Text>
             </Group>
