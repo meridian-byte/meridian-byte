@@ -7,13 +7,13 @@ import { Box, Divider, Group, Stack, ThemeIcon, Title } from '@mantine/core';
 import { LayoutSection } from '@repo/ui';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import CardTask from '@atlas/ui/card/task';
-import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
+import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, SECTION_SPACING } from '@repo/constants';
 import PartialLoading from '../section/loading';
 import PartialError from '../section/error';
 import PartialEmpty from '../section/empty';
 import { TaskGet } from '@atlas/types/models/task';
-import { IconCircleCheckFilled } from '@tabler/icons-react';
-import { isOverdue, isToday, isWithinNext7Days, sortArray } from '@repo/utils';
+import { IconChevronDown, IconCircleCheckFilled } from '@tabler/icons-react';
+import { groupArray, isOverdue, isToday, isWithinNext7Days, sortArray } from '@repo/utils';
 import { useViewStride } from '@atlas/hooks/view';
 
 export default function Sride() {
@@ -82,7 +82,7 @@ function PartialHome() {
 function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
   const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error } = useCrudTasks();
-  const { sortValue } = useViewStride();
+  const { sortValue, groupValue } = useViewStride();
 
   if (!ready) {
     // Must not render wrong layout before client knows viewport
@@ -92,19 +92,39 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
   const tasksComplete = tasks.filter((ti) => ti.complete);
   const tasksIncomplete = tasks.filter((ti) => !ti.complete);
 
-  const sortedTasksComplete =
-    !sortValue?.value || !sortValue?.order
-      ? tasksComplete
-      : sortArray(tasksComplete, (i) => i[sortValue.value as keyof TaskGet], sortValue.order);
+  const sortGroupItems = (items: TaskGet[]): TaskGet[] => {
+    if (!sortValue?.value || !sortValue?.order) {
+      return items;
+    }
 
-  const sortedTasksIncomplete =
-    !sortValue?.value || !sortValue?.order
-      ? tasksIncomplete
-      : sortArray(tasksIncomplete, (i) => i[sortValue.value as keyof TaskGet], sortValue.order);
+    return sortArray(items, (i) => i[sortValue.value as keyof TaskGet], sortValue.order);
+  };
+
+  const groupedTasksComplete = (
+    !groupValue
+      ? [{ title: '', items: tasksComplete }]
+      : groupArray(tasksComplete, (i) => i[groupValue as keyof TaskGet], {
+          ungroupedTitle: 'Ungrouped',
+        })
+  ).map((group) => ({
+    ...group,
+    items: sortGroupItems(group.items as TaskGet[]),
+  }));
+
+  const groupedTasksIncomplete = (
+    !groupValue
+      ? [{ title: '', items: tasksIncomplete }]
+      : groupArray(tasksIncomplete, (i) => i[groupValue as keyof TaskGet], {
+          ungroupedTitle: 'Ungrouped',
+        })
+  ).map((group) => ({
+    ...group,
+    items: sortGroupItems(group.items as TaskGet[]),
+  }));
 
   return (
     <LayoutSection containerized={false}>
-      <Stack>
+      <Stack gap={SECTION_SPACING}>
         <Stack>
           <PartialTaskAdd />
 
@@ -116,15 +136,38 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : !tasksIncomplete.length ? (
               <PartialEmpty />
             ) : (
-              sortedTasksIncomplete.map((ti, i) => (
-                <div key={ti.id}>
-                  {i > 0 && (
-                    <Box px={'xs'}>
-                      <Divider />
-                    </Box>
-                  )}
-                  <CardTask item={ti} />
-                </div>
+              groupedTasksIncomplete.map((gi, i) => (
+                <Stack key={gi.title || 'no-group'} gap={'xs'} mt={i > 0 ? 'md' : undefined}>
+                  <Group gap={'xs'} display={gi.title ? undefined : 'none'}>
+                    <ThemeIcon
+                      color="gray"
+                      variant={'transparent'}
+                      size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+                    >
+                      <IconChevronDown
+                        size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                        stroke={ICON_STROKE_WIDTH}
+                      />
+                    </ThemeIcon>
+
+                    <Title order={3} fz={'sm'}>
+                      {gi.title}
+                    </Title>
+                  </Group>
+
+                  <Box pl={!groupValue ? 0 : 'xs'}>
+                    {gi.items.map((ti, i) => (
+                      <div key={ti.id}>
+                        {i > 0 && (
+                          <Box px={'xs'}>
+                            <Divider />
+                          </Box>
+                        )}
+                        <CardTask item={ti} />
+                      </div>
+                    ))}
+                  </Box>
+                </Stack>
               ))
             )}
           </div>
@@ -154,15 +197,38 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
             ) : error ? (
               <PartialError />
             ) : (
-              sortedTasksComplete.map((ti, i) => (
-                <div key={ti.id}>
-                  {i > 0 && (
-                    <Box px={'xs'}>
-                      <Divider />
-                    </Box>
-                  )}
-                  <CardTask item={ti} />
-                </div>
+              groupedTasksComplete.map((gi, i) => (
+                <Stack key={gi.title || 'no-group'} mt={i > 0 ? 'md' : undefined}>
+                  <Group gap={'xs'} display={gi.title ? undefined : 'none'}>
+                    <ThemeIcon
+                      color="gray"
+                      variant={'transparent'}
+                      size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+                    >
+                      <IconChevronDown
+                        size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                        stroke={ICON_STROKE_WIDTH}
+                      />
+                    </ThemeIcon>
+
+                    <Title order={3} fz={'sm'}>
+                      {gi.title}
+                    </Title>
+                  </Group>
+
+                  <Box pl={!groupValue ? 0 : 'xs'}>
+                    {gi.items.map((ti, i) => (
+                      <div key={ti.id}>
+                        {i > 0 && (
+                          <Box px={'xs'}>
+                            <Divider />
+                          </Box>
+                        )}
+                        <CardTask item={ti} />
+                      </div>
+                    ))}
+                  </Box>
+                </Stack>
               ))
             )}
           </div>
