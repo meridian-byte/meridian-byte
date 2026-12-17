@@ -26,7 +26,7 @@ export default function Main({ props, ...restProps }: { props: NavLinkType } & N
         <Center
           h={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
           w={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
-          c={'var(--mantine-color-white)'}
+          className={classes.label}
         >
           <props.icon
             size={!props.link ? 6 : isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
