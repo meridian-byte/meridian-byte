@@ -12,6 +12,7 @@
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
+    "build": "prisma generate",
     "generate": "prisma generate",
     "migrate-create": "node scripts/create-migration.js",
     "migrate-dev": "prisma migrate dev",

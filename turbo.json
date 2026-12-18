@@ -4,6 +4,7 @@
     "db:generate": {
       "cache": true,
       "env": ["DATABASE_URL", "DIRECT_URL"],
+      "inputs": ["prisma/schema.prisma", "prisma/**"],
       "outputs": ["generated/**", "src/generated/**"]
     },
     "web:payload-generate-types": {
@@ -13,12 +14,7 @@
       "cache": true
     },
     "build": {
-      "dependsOn": [
-        "^build",
-        "db:generate",
-        "web:payload-generate-types",
-        "web:payload-generate-importmap"
-      ],
+      "dependsOn": ["^build", "web:payload-generate-types", "web:payload-generate-importmap"],
       "env": [
         "TURBO_TELEMETRY_DISABLED=1",
 
