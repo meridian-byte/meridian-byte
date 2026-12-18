@@ -5,6 +5,8 @@ import { getAppResolver } from '@web/resolver';
 import { DEFAULT_COLOR_SCHEME } from '@web/constants/theme';
 import { Metadata } from 'next';
 
+export const dynamic = 'force-static';
+
 export const metadata: Metadata = {
   title: '404 - Page Not Found',
 };
