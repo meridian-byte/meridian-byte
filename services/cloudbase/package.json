@@ -18,7 +18,11 @@
     "stop": "supabase stop",
     "status": "supabase status",
     "db-reset": "supabase db reset",
+    "db-reset-remote": "supabase db reset --linked",
     "db-push": "supabase db push",
+    "db-push-remote": "supabase db push --linked",
+    "login": "supabase login",
+    "link": "supabase link",
     "migration-new": "supabase migration new",
     "gen-types": "supabase gen types typescript --local > ../../packages/types/src/supabase.ts"
   },
