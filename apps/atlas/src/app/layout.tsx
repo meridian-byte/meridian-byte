@@ -8,6 +8,7 @@ import { getAppResolver } from '@atlas/resolver';
 import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
 import { ProviderAuth } from '@repo/ui';
 import { ProviderRouteProtection } from '@repo/ui';
+import { protectedRoutes } from '@atlas/constants/routes';
 
 import './globals.css';
 
@@ -104,7 +105,7 @@ function RootWrapper({ children }: { children: React.ReactNode }) {
       cssVariablesResolver={getAppResolver}
     >
       <ProviderAuth>
-        <ProviderRouteProtection>
+        <ProviderRouteProtection protectedAppRoutes={protectedRoutes}>
           <>{children}</>
         </ProviderRouteProtection>
       </ProviderAuth>
