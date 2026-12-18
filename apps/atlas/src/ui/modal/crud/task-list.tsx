@@ -45,8 +45,10 @@ function FormTaskList() {
   });
 
   const handleSubmit = async (v: typeof form.values) => {
+    if (!taskList) return;
+
     await editTaskList({
-      id: taskList?.id,
+      id: taskList.id,
       updates: {
         title: v.title,
       },
