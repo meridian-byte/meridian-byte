@@ -50,7 +50,8 @@
         "NEXT_GOOGLE_CLIENT_ID",
         "NEXT_GOOGLE_CLIENT_SECRET",
 
-        "NEXT_PUBLIC_AUTH_PIN_HASH"
+        "NEXT_PUBLIC_AUTH_PIN_HASH",
+        "PAYLOAD_SECRET"
       ],
       "outputs": ["dist/**", ".next/**"]
     },
