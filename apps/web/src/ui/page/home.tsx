@@ -18,7 +18,7 @@ interface MeridianByteComingSoonProps {
 }
 
 export const MeridianByteComingSoon: React.FC<MeridianByteComingSoonProps> = ({
-  targetLaunchDate = '2027-01-01T00:00:00',
+  targetLaunchDate = '2027-06-01T00:00:00',
 }) => {
   const [timeLeft, setTimeLeft] = useState<CountdownState>({
     days: 0,
