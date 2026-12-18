@@ -8,10 +8,3 @@ export type ProfileUpdate = Prisma.ProfileUpdateInput;
 
 // Type for default item (with id and no relations)
 export type ProfileGet = Profile;
-
-// Type for fetched item with relations
-export type ProfileRelations = Prisma.ProfileGetPayload<{
-  include: {
-    workspaces: true;
-  };
-}>;
