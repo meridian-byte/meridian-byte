@@ -13,14 +13,48 @@ export function PageCallback() {
   const router = useRouter();
 
   useEffect(() => {
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+    let active = true;
+
+    const handleRedirect = () => {
+      if (!active) return;
+      const redirectUrl = getUrlParams(URL_PARAM_NAME.REDIRECT) as string | null;
+      router.replace(redirectUrl ? decodeURIComponent(redirectUrl) : AUTH_ROUTE.REDIRECT);
+    };
+
+    const {
+      data: { subscription },
+    } = supabaseClient.auth.onAuthStateChange((event, session) => {
       if (session) {
-        const redirectUtl = getUrlParams(URL_PARAM_NAME.REDIRECT) as string | null;
-        router.replace(redirectUtl ? decodeURIComponent(redirectUtl) : AUTH_ROUTE.REDIRECT);
-      } else {
+        handleRedirect();
+      } else if (event === 'SIGNED_OUT') {
         router.replace(AUTH_ROUTE.SIGN_IN);
       }
     });
+
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        handleRedirect();
+      }
+    });
+
+    // Fallback if no session appears after code/token exchange settles
+    const timeout = window.setTimeout(async () => {
+      if (!active) return;
+      const {
+        data: { session },
+      } = await supabaseClient.auth.getSession();
+      if (session) {
+        handleRedirect();
+      } else {
+        router.replace(AUTH_ROUTE.SIGN_IN);
+      }
+    }, 3000);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      subscription.unsubscribe();
+    };
   }, [router]);
 
   return (
