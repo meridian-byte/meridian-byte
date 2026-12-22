@@ -18,7 +18,7 @@ import { getFromLocalStorage, saveToLocalStorage } from '@repo/utils';
 import { STORAGE_NAME } from '@atlas/constants/names';
 import { useViewStride } from '@atlas/hooks/view';
 import { ViewGroupValue } from '@atlas/store/state/view';
-import { IconCheck, IconSectionFilled } from '@tabler/icons-react';
+import { IconCheck, IconSection, IconSectionFilled } from '@tabler/icons-react';
 
 export default function Group() {
   const { ready, isDesktop } = useBreakpointFlags();
@@ -56,7 +56,7 @@ export default function Group() {
               variant={'subtle'}
               size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
             >
-              <IconSectionFilled
+              <IconSection
                 size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
                 stroke={ICON_STROKE_WIDTH}
               />

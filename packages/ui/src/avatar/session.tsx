@@ -14,7 +14,7 @@ import { useStoreAuth } from '@repo/store';
 import { WrapperAuth } from '../wrapper/auth';
 import { AuthAction } from '@repo/types';
 import { MenuSession } from '../menu/session';
-import { IconUser } from '@tabler/icons-react';
+import { IconUser, IconUserFilled } from '@tabler/icons-react';
 import { useBreakpointFlags } from '@repo/hooks';
 
 export function AvatarSession({
@@ -57,7 +57,10 @@ export function AvatarSession({
           variant="light"
           {...buttonProps}
         >
-          <IconUser size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25} stroke={ICON_STROKE_WIDTH} />
+          <IconUserFilled
+            size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+            stroke={ICON_STROKE_WIDTH}
+          />
         </ActionIcon>
       </Tooltip>
     );

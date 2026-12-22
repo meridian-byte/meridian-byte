@@ -19,10 +19,12 @@ import { AnchorNextLink } from '../anchor/next-link';
 import {
   IconAlertTriangle,
   IconBackspace,
+  IconBackspaceFilled,
   IconChevronRight,
   IconInfoCircle,
   IconLogin2,
   IconMail,
+  IconMailFilled,
 } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE, icons } from '@repo/constants';
 import { ImageDefault } from '../image/default';
@@ -80,7 +82,7 @@ export function FormAuth() {
             {...form.getInputProps('email')}
             classNames={classes}
             disabled={step != 'request'}
-            leftSection={<IconMail size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
+            leftSection={<IconMailFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
             rightSection={
               <ActionIcon
                 size={ICON_WRAPPER_SIZE}
@@ -91,7 +93,7 @@ export function FormAuth() {
                   form.setFieldValue('email', '');
                 }}
               >
-                <IconBackspace size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                <IconBackspaceFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
               </ActionIcon>
             }
           />

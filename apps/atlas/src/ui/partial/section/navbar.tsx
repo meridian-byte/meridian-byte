@@ -4,7 +4,7 @@ import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { APP_SUBNAMES } from '@atlas/constants/app';
 import { ActionIcon, Box, Group, Stack, Title, Tooltip } from '@mantine/core';
-import { IconCircleFilled, IconPlusFilled } from '@tabler/icons-react';
+import { IconCircleFilled, IconPlus, IconPlusFilled } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { URL_PARAM_NAME } from '@atlas/constants/app';
 import { useBreakpointFlags, useUrlParams } from '@repo/hooks';
@@ -77,7 +77,7 @@ function PartialNavbarStride() {
               onClick={async () => await addTaskList()}
               loading={isAddingTaskList}
             >
-              <IconPlusFilled
+              <IconPlus
                 size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
                 stroke={ICON_STROKE_WIDTH}
               />
