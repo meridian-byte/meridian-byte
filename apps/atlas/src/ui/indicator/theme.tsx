@@ -10,7 +10,14 @@ import {
 } from '@mantine/core';
 import { ColorScheme } from '@repo/types';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
-import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
+import {
+  IconDeviceDesktop,
+  IconDeviceDesktopFilled,
+  IconMoon,
+  IconMoonFilled,
+  IconSun,
+  IconSunFilled,
+} from '@tabler/icons-react';
 import { capitalizeWords } from '@repo/utils';
 import { useBreakpointFlags } from '@repo/hooks';
 
@@ -24,10 +31,10 @@ export default function Theme() {
   const buttonProps = {
     icon:
       colorScheme == ColorScheme.LIGHT
-        ? IconSun
+        ? IconSunFilled
         : colorScheme == ColorScheme.DARK
-          ? IconMoon
-          : IconDeviceDesktop,
+          ? IconMoonFilled
+          : IconDeviceDesktopFilled,
     label:
       colorScheme == ColorScheme.LIGHT
         ? ColorScheme.DARK
