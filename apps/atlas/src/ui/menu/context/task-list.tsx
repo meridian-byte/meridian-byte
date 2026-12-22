@@ -21,14 +21,16 @@ export default function TaskList({
   children,
 }: {
   item: Partial<TaskListGet>;
-  actions: { delete?: () => Promise<any> };
+  actions: {
+    delete?: () => Promise<any>;
+    deleting?: boolean;
+  };
   children: React.ReactNode;
 }) {
   const openModalTaskList = useStoreModal((s) => s.openModalTaskList);
 
   const [opened, setOpened] = useState(false);
   const [deleteClicked, setDeleteClicked] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleOpenChange = (nextOpened: boolean) => {
     setOpened(nextOpened);
@@ -43,14 +45,9 @@ export default function TaskList({
       return;
     }
 
-    try {
-      setIsDeleting(true);
-      await actions.delete?.();
-      setDeleteClicked(false);
-      setOpened(false);
-    } finally {
-      setIsDeleting(false);
-    }
+    await actions.delete?.();
+    setDeleteClicked(false);
+    setOpened(false);
   };
 
   const stateProps = {
@@ -90,7 +87,7 @@ export default function TaskList({
           leftSection={<stateProps.icon size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
           color="red"
           closeMenuOnClick={false}
-          disabled={isDeleting}
+          disabled={actions.deleting}
           onClick={handleDeleteClick}
         >
           {deleteClicked ? 'Confirm ' : ''}Delete

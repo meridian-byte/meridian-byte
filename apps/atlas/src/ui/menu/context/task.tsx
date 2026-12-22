@@ -21,14 +21,13 @@ export default function Task({
   children,
 }: {
   item?: Partial<TaskGet>;
-  actions?: { edit?: () => void; delete?: () => Promise<any> };
+  actions?: { edit?: () => void; delete?: () => Promise<any>; deleting?: boolean };
   children: React.ReactNode;
 }) {
   const { asideOpen } = useAppshellActions();
 
   const [opened, setOpened] = useState(false);
   const [deleteClicked, setDeleteClicked] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   if (!item) return children;
 
@@ -45,14 +44,9 @@ export default function Task({
       return;
     }
 
-    try {
-      setIsDeleting(true);
-      if (actions?.delete) await actions.delete();
-      setDeleteClicked(false);
-      setOpened(false);
-    } finally {
-      setIsDeleting(false);
-    }
+    if (actions?.delete) await actions.delete();
+    setDeleteClicked(false);
+    setOpened(false);
   };
 
   const stateProps = {
@@ -94,7 +88,7 @@ export default function Task({
           leftSection={<stateProps.icon size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
           color="red"
           closeMenuOnClick={false}
-          disabled={isDeleting}
+          disabled={actions?.deleting}
           onClick={handleDeleteClick}
         >
           {deleteClicked ? 'Confirm ' : ''}Delete

@@ -21,7 +21,7 @@ import { ICON_SIZE } from '@repo/constants';
 
 export default function Task({ item }: { item?: Partial<TaskGet> }) {
   const { ready, isDesktop } = useBreakpointFlags();
-  const { loading, error, editTask, deleteTask } = useCrudTasks();
+  const { loading, error, editTask, isEditingTask, deleteTask, isDeletingTask } = useCrudTasks();
   const { aside, asideOpen } = useAppshellActions();
   const taskId = extractUuidFromParam(aside || '');
 
@@ -63,6 +63,7 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
         delete: async () => {
           if (item?.id) deleteTask(item.id);
         },
+        deleting: isDeletingTask,
       }}
     >
       <Card
@@ -99,6 +100,7 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
                   aria-label="Complete"
                   radius={'sm'}
                   icon={IconCheck}
+                  disabled={isEditingTask || isDeletingTask}
                   styles={{
                     icon: {
                       strokeWidth: 4,

@@ -33,7 +33,15 @@ function PartialNavbarStride() {
   const { searchParams } = useUrlParams();
   const pathname = usePathname();
   const { ready, isDesktop } = useBreakpointFlags();
-  const { loading, error, data, addTaskList, deleteTaskList } = useCrudTaskLists();
+  const {
+    loading,
+    error,
+    data,
+    addTaskList,
+    isAddingTaskList,
+    deleteTaskList,
+    isDeletingTaskList,
+  } = useCrudTaskLists();
 
   if (!ready) {
     return null;
@@ -67,6 +75,7 @@ function PartialNavbarStride() {
               color="gray"
               variant="subtle"
               onClick={async () => await addTaskList()}
+              loading={isAddingTaskList}
             >
               <IconPlusFilled
                 size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
@@ -89,7 +98,10 @@ function PartialNavbarStride() {
             <div key={di.id}>
               <ContextTaskList
                 item={di}
-                actions={{ delete: async () => await deleteTaskList(di.id) }}
+                actions={{
+                  delete: async () => await deleteTaskList(di.id),
+                  deleting: isDeletingTaskList,
+                }}
               >
                 <Tooltip
                   label={di.title}

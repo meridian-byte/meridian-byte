@@ -31,7 +31,7 @@ function FormTaskList() {
   const modalTasklist = useStoreModal((s) => s.modal?.taskList);
   const closeModalTaskList = useStoreModal((s) => s.closeModalTaskList);
 
-  const { data, editTaskList } = useCrudTaskLists();
+  const { data, editTaskList, isEditingTaskList } = useCrudTaskLists();
   const taskList = data.find((di) => di.id == modalTasklist);
 
   const form = useForm({
@@ -69,11 +69,18 @@ function FormTaskList() {
       />
 
       <Flex align={'center'} justify={{ base: 'center', md: 'flex-end' }} mt="md" gap={'md'}>
-        <Button color="gray" variant="light" onClick={() => closeModalTaskList()}>
+        <Button
+          color="gray"
+          variant="light"
+          onClick={() => closeModalTaskList()}
+          disabled={isEditingTaskList}
+        >
           Cancel
         </Button>
 
-        <Button type="submit">Submit</Button>
+        <Button type="submit" loading={isEditingTaskList}>
+          Submit
+        </Button>
       </Flex>
     </form>
   );

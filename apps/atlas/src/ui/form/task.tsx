@@ -48,7 +48,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
   const { ready, isDesktop } = useBreakpointFlags();
   const { aside, asideClose } = useAppshellActions();
 
-  const { loading, error, addTask, editTask } = useCrudTasks();
+  const { loading, error, addTask, isAddingTask, editTask, isEditingTask } = useCrudTasks();
 
   const { data } = useCrudTaskLists();
 
@@ -72,6 +72,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
   });
 
   const handleSubmit = async (v: typeof form.values) => {
+    if (isAddingTask || isEditingTask) return;
     if (!ready) return;
     if (loading) return;
     if (error) return;
