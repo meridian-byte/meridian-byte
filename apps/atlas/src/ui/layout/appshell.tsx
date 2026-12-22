@@ -112,7 +112,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         {!isDesktop && (
           <AppShellFooter
             px={SHELL_VALUES.PADDING}
-            bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+            // bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
           >
             <FooterMain />
           </AppShellFooter>

@@ -62,8 +62,9 @@ export default function FooterMain() {
           <Tooltip key={li.link} label={li.label}>
             <ActionIcon
               size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-              variant={active ? 'filled' : 'transparent'}
-              color={active ? 'pri' : 'gray'}
+              variant={'transparent'}
+              color={'gray'}
+              c={active ? 'pri' : undefined}
               onClick={() => {
                 if (pathname != li.link) {
                   router.push(li.link);
