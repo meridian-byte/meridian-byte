@@ -99,10 +99,6 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       const resolvedTaskList = !v.taskListId ? DEFAULT_NAME.TASK_LIST.INBOX : v.taskListId;
       router.push(`${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${resolvedTaskList}`);
     }
-
-    if (!isDesktop) {
-      asideClose();
-    }
   };
 
   const handleSubmitDebounced = useDebouncedCallback(async (vd: typeof form.values) => {
@@ -124,27 +120,14 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
   }, [initialValues]);
 
   useEffect(() => {
-    if (aside === undefined) return;
     if (loading) return;
     if (error) return;
     if (!ready) return;
     if (!form.values?.id) return;
     if (!form.isTouched()) return;
 
-    // auto update values on desktop form change
-    if (isDesktop) {
-      if (!aside) return;
-      handleSubmitDebounced(form.values);
-      return;
-    }
-
-    // auto update values on mobile drawer close
-    if (!isDesktop) {
-      if (!!aside) return;
-      handleSubmitDebounced(form.values);
-      return;
-    }
-  }, [ready, aside, form.values]);
+    handleSubmitDebounced(form.values);
+  }, [ready, form.values]);
 
   if (!ready) {
     return null;
