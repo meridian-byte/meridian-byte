@@ -3,7 +3,7 @@
 import React from 'react';
 import ButtonAppshellNavbar from '@atlas/ui/button/appshell/navbar';
 import ButtonAppshellAside from '@atlas/ui/button/appshell/aside';
-import { Divider, Group, SimpleGrid, ThemeIcon, Title } from '@mantine/core';
+import { Divider, Group, ThemeIcon, Title } from '@mantine/core';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { capitalizeWords, extractUuidFromParam } from '@repo/utils';
 import { APP_SUBNAMES, URL_PARAM_NAME } from '@atlas/constants/app';
@@ -94,8 +94,7 @@ export default function HeaderMain() {
         <Group justify="end" gap={5}>
           <ButtonAppshellAside options={{ hideWhenOpen: true }} />
 
-          <MenuSort />
-          <MenuGroup />
+          <PartialHeader />
         </Group>
       </Group>
 
@@ -109,4 +108,27 @@ function getFirstSegment(pathname: string | null | undefined): string | null {
 
   const [firstSegment] = pathname.split('/').filter(Boolean);
   return firstSegment ?? null;
+}
+
+function PartialHeader() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const taskList = searchParams.get(URL_PARAM_NAME.APP.TASK_LIST);
+
+  switch (pathname) {
+    case `/${APP_SUBNAMES.STRIDE}`:
+      if (!!taskList) {
+        return (
+          <>
+            <MenuSort />
+            <MenuGroup />
+          </>
+        );
+      } else {
+        return null;
+      }
+
+    default:
+      break;
+  }
 }
