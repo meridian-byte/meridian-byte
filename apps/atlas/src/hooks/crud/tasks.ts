@@ -44,7 +44,7 @@ export const useCrudTasks = () => {
         description: newTaskValues?.description || null,
         dueDate: newTaskValues?.dueDate || null,
         complete: newTaskValues?.complete || false,
-        priority: newTaskValues?.priority || 'NOT_URGENT_UNIMPORTANT',
+        priority: newTaskValues?.priority || 'NONE',
         taskListId: newTaskValues?.taskListId || null,
         profileId: session.user.id,
         createdAt: newTaskValues?.createdAt || now,

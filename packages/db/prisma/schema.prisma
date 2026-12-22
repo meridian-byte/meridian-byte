@@ -27,10 +27,10 @@ enum Role {
 }
 
 enum Priority {
-  URGENT_IMPORTANT
-  NOT_URGENT_IMPORTANT
-  URGENT_UNIMPORTANT
-  NOT_URGENT_UNIMPORTANT
+  HIGH
+  MEDIUM
+  LOW
+  NONE
 
   @@schema("atlas")
 }
@@ -223,7 +223,7 @@ model Task {
   description String?
   dueDate     DateTime? @map("due_date")
   complete    Boolean   @default(false)
-  priority    Priority  @default(NOT_URGENT_UNIMPORTANT)
+  priority    Priority  @default(NONE)
 
   profile    Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
   profileId  String    @map("profile_id") @db.Uuid

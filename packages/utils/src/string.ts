@@ -130,25 +130,25 @@ export interface PriorityDetails {
 }
 
 const PRIORITY_MAP: Record<Priority, PriorityDetails> = {
-  ['URGENT_IMPORTANT']: {
-    label: 'Priority 1',
+  ['HIGH']: {
+    label: 'High',
     color: 'red',
     colorStyle: 'var(--mantine-color-red-6)',
   },
-  ['NOT_URGENT_IMPORTANT']: {
-    label: 'Priority 2',
+  ['MEDIUM']: {
+    label: 'Medium',
     color: 'yellow',
     colorStyle: 'var(--mantine-color-yellow-6)',
   },
-  ['URGENT_UNIMPORTANT']: {
-    label: 'Priority 3',
+  ['LOW']: {
+    label: 'Low',
     color: 'blue',
     colorStyle: 'var(--mantine-color-blue-6)',
   },
-  ['NOT_URGENT_UNIMPORTANT']: {
-    label: 'Priority 4',
-    color: 'gray',
-    colorStyle: 'var(--mantine-color-gray-6)',
+  ['NONE']: {
+    label: 'No Priority',
+    color: 'x',
+    colorStyle: 'var(--mantine-color-x-6)',
   },
 };
 

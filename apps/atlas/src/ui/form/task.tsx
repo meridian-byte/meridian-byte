@@ -58,7 +58,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     description: initialValues?.description || '',
     dueDate: initialValues?.dueDate || '',
     complete: initialValues?.complete || false,
-    priority: initialValues?.priority || 'NOT_URGENT_UNIMPORTANT',
+    priority: initialValues?.priority || 'NONE',
     taskListId: initialValues?.taskListId || DEFAULT_NAME.TASK_LIST.INBOX,
   } as Partial<TaskGet>;
 
@@ -180,7 +180,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 </Box>
               }
             >
-              {formatPriority(pi.value).full}
+              {formatPriority(pi.value)}
             </MenuItem>
           ))}
         </MenuDropdown>
@@ -379,27 +379,24 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
 
 const taskPriorites = [
   {
-    label: formatPriority(Priority.URGENT_IMPORTANT),
-    value: Priority.URGENT_IMPORTANT,
+    label: formatPriority(Priority.HIGH),
+    value: Priority.HIGH,
   },
   {
-    label: formatPriority(Priority.NOT_URGENT_IMPORTANT),
-    value: Priority.NOT_URGENT_IMPORTANT,
+    label: formatPriority(Priority.MEDIUM),
+    value: Priority.MEDIUM,
   },
   {
-    label: formatPriority(Priority.URGENT_UNIMPORTANT),
-    value: Priority.URGENT_UNIMPORTANT,
+    label: formatPriority(Priority.LOW),
+    value: Priority.LOW,
   },
   {
-    label: formatPriority(Priority.NOT_URGENT_UNIMPORTANT),
-    value: Priority.NOT_URGENT_UNIMPORTANT,
+    label: formatPriority(Priority.NONE),
+    value: Priority.NONE,
   },
 ];
 
 function formatPriority(v: Priority) {
   const label = getPriorityDetails(v).label;
-  return {
-    full: label,
-    short: `${label[0]}${label[label.length - 1]}`,
-  };
+  return label;
 }
