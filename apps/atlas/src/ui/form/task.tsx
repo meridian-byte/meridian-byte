@@ -99,6 +99,11 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       const resolvedTaskList = !v.taskListId ? DEFAULT_NAME.TASK_LIST.INBOX : v.taskListId;
       router.push(`${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${resolvedTaskList}`);
     }
+
+    // close if adding new task on mobile
+    if (!initialValues?.id && !isDesktop) {
+      asideClose();
+    }
   };
 
   const handleSubmitDebounced = useDebouncedCallback(async (vd: typeof form.values) => {
