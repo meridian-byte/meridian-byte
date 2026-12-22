@@ -107,6 +107,11 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
   };
 
   const handleSubmitDebounced = useDebouncedCallback(async (vd: typeof form.values) => {
+    if (!form.isValid()) {
+      form.validate();
+      return;
+    }
+
     handleSubmit(vd);
   }, 500);
 
@@ -286,6 +291,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             variant={'unstyled'}
             styles={{
               input: {
+                borderWidth: 0,
                 backgroundColor: 'transparent',
                 fontWeight: 'bold',
                 fontSize: 'var(--mantine-font-size-lg)',
@@ -301,6 +307,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             variant={'unstyled'}
             styles={{
               input: {
+                borderWidth: 0,
                 backgroundColor: 'transparent',
                 fontWeight: 500,
                 fontSize: 'var(--mantine-font-size-sm)',
