@@ -17,24 +17,18 @@ export const useAppshellInitialize = (params?: { value?: AppShellValue }) => {
   useEffect(() => {
     if (!ready) return;
 
-    // 1. Establish base defaults
-    const base = params?.value ??
+    // Apply Mobile Constraints to defaults
+    const resolvedDefaults = {
+      navbar: isDesktop,
+      aside: '',
+    };
+
+    // Establish complete object
+    const resolvedShell = params?.value ??
       value ?? {
-        navbar: true,
-        aside: '',
-        child: { navbar: true, aside: '' },
+        ...resolvedDefaults,
+        child: resolvedDefaults,
       };
-
-    // 2. Apply Mobile Constraints
-    const resolvedChild = {
-      navbar: isDesktop ? base.child.navbar : false,
-      aside: isDesktop ? base.child.aside : '',
-    };
-
-    const resolvedShell = {
-      ...base,
-      child: resolvedChild,
-    };
 
     saveToSessionStorage(STORAGE_NAME.APPSHELL, resolvedShell);
 
