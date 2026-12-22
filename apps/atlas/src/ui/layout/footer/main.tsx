@@ -32,8 +32,8 @@ export default function FooterMain() {
         base: SHELL_VALUES.FOOTER.HEIGHT.MOBILE - 1,
         md: SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 1,
       }}
-      justify={isDesktop ? 'start' : 'center'}
-      gap={isDesktop ? 5 : 'md'}
+      justify={isDesktop ? 'start' : 'space-between'}
+      gap={isDesktop ? 5 : undefined}
     >
       <Tooltip label={'Home'}>
         <ActionIcon
