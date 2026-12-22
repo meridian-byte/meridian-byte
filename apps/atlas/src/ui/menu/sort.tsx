@@ -64,8 +64,8 @@ export default function Sort() {
   const isUnsorted = !sortValue?.order || !sortValue?.value;
 
   return (
-    <div style={{ overflow: 'hidden' }}>
-      <Menu shadow="xs" width={160}>
+    <div>
+      <Menu shadow="xs" width={160} withinPortal={false}>
         <MenuTarget>
           <Tooltip label={'Sort items'}>
             <ActionIcon
