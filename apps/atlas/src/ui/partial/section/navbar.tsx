@@ -31,7 +31,6 @@ export default function Navbar() {
 function PartialNavbarStride() {
   const router = useRouter();
   const { searchParams } = useUrlParams();
-  const pathname = usePathname();
   const { ready, isDesktop } = useBreakpointFlags();
   const {
     loading,
@@ -52,11 +51,11 @@ function PartialNavbarStride() {
   return (
     <Stack>
       <div>
-        {strideLinks.map((li) => (
+        {strideLinks.map((li, i) => (
           <NavlinkMain
             key={li.link}
             props={li}
-            active={pathname != '/' && !!currentListId && li.link.includes(currentListId)}
+            active={i == 0 ? !currentListId : !!currentListId && li.link.includes(currentListId)}
           />
         ))}
       </div>

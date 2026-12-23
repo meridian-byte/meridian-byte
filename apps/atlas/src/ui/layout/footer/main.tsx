@@ -40,6 +40,7 @@ export default function FooterMain() {
           size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
           variant={'transparent'}
           color={'gray'}
+          c={pathname == '/' ? 'pri' : undefined}
           onClick={() => {
             if (pathname != '/') {
               router.push('/');
