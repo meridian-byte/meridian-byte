@@ -70,13 +70,13 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
         className={classes.card}
         px={{ base: 'sm' }}
         py={0}
-        bg={
-          item
-            ? taskId == item.id
+        bg={{
+          base: !item?.id
+            ? 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'
+            : item.id == taskId
               ? 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'
-              : undefined
-            : 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'
-        }
+              : 'transparent',
+        }}
       >
         <Group wrap="nowrap" gap={'sm'}>
           <div style={{ flexShrink: 0 }}>
