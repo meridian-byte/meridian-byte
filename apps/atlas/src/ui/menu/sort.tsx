@@ -65,7 +65,7 @@ export default function Sort() {
 
   return (
     <div>
-      <Menu shadow="xs" width={160} withinPortal={false}>
+      <Menu shadow="xs" width={180} withinPortal={ready && isDesktop ? true : false}>
         <MenuTarget>
           <Tooltip label={'Sort items'}>
             <ActionIcon

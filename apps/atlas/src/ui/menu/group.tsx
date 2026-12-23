@@ -47,7 +47,7 @@ export default function Group() {
 
   return (
     <div>
-      <Menu shadow="xs" width={160} withinPortal={false}>
+      <Menu shadow="xs" width={180} withinPortal={ready && isDesktop ? true : false}>
         <MenuTarget>
           <Tooltip label={'Group items'}>
             <ActionIcon
