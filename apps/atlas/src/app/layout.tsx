@@ -9,6 +9,7 @@ import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
 import { ProviderAuth } from '@repo/ui';
 import { ProviderRouteProtection } from '@repo/ui';
 import { protectedRoutes } from '@atlas/constants/routes';
+import { getOSTheme } from '@repo/utils';
 
 import './globals.css';
 
@@ -45,6 +46,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const resolvedColorScheme = getOSTheme(DEFAULT_COLOR_SCHEME, DEFAULT_COLOR_SCHEME, {
+    inServer: true,
+  });
+
   return (
     <html
       lang="en"
@@ -58,13 +63,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         {/* General Web App Metadata */}
         <meta name="application-name" content={APP_NAME} />
-        {/* <meta
-          name="theme-color"
-          content={DEFAULT_COLOR_SCHEME}
-        /> */}
-        <meta name="theme-color" content={'#b08e67'} />
-        {/* <meta name="background-color" content={DEFAULT_COLOR_SCHEME} /> */}
-        <meta name="background-color" content={'#b08e67'} />
+
+        <meta name="theme-color" content={resolvedColorScheme} />
+        {/* <meta name="theme-color" content={'#b08e67'} /> */}
+
+        <meta name="background-color" content={resolvedColorScheme} />
+        {/* <meta name="background-color" content={'#b08e67'} /> */}
 
         {/* Apple Web App Tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
