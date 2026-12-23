@@ -39,6 +39,36 @@ import dayjs from 'dayjs';
 import { useDebouncedCallback } from '@mantine/hooks';
 import { SHELL_VALUES } from '@atlas/constants/values';
 
+const getDefaultTaskList = (v: string | null) => {
+  switch (v) {
+    case DEFAULT_NAME.TASK_LIST.INBOX:
+      return null;
+    case DEFAULT_NAME.TASK_LIST.TODAY:
+      return null;
+    case DEFAULT_NAME.TASK_LIST.UPCOMING:
+      return null;
+    case DEFAULT_NAME.TASK_LIST.OVERDUE:
+      return null;
+
+    default:
+      return v;
+  }
+};
+
+const getDefaultDueDate = (v: string | null) => {
+  switch (v) {
+    case DEFAULT_NAME.TASK_LIST.TODAY:
+      return dayjs().format('YYYY-MM-DD');
+    case DEFAULT_NAME.TASK_LIST.UPCOMING:
+      return dayjs().add(1, 'day').format('YYYY-MM-DD');
+    case DEFAULT_NAME.TASK_LIST.OVERDUE:
+      return dayjs().subtract(1, 'day').format('YYYY-MM-DD');
+
+    default:
+      return '';
+  }
+};
+
 export default function Task({ initialValues }: { initialValues?: Partial<TaskGet> }) {
   const router = useRouter();
 
@@ -56,10 +86,11 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     id: initialValues?.id || '',
     title: initialValues?.title || '',
     description: initialValues?.description || '',
-    dueDate: initialValues?.dueDate || '',
+    dueDate: initialValues?.dueDate || getDefaultDueDate(taskList) || '',
     complete: initialValues?.complete || false,
     priority: initialValues?.priority || 'NONE',
-    taskListId: initialValues?.taskListId || DEFAULT_NAME.TASK_LIST.INBOX,
+    taskListId:
+      initialValues?.taskListId || getDefaultTaskList(taskList) || DEFAULT_NAME.TASK_LIST.INBOX,
   } as Partial<TaskGet>;
 
   const form = useForm({
@@ -92,10 +123,20 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       });
     }
 
-    form.reset();
+    if (!initialValues?.id) {
+      // reset after creating
+      form.setValues({ ...defaultValues, taskListId: v.taskListId });
+    }
 
-    // handle routing to the appropriate task list
-    if (!taskList || taskList != v.taskListId) {
+    // handle routing to the appropriate task list if creating
+    if (!initialValues?.id && (!taskList || taskList != v.taskListId)) {
+      if (
+        taskList == DEFAULT_NAME.TASK_LIST.TODAY ||
+        taskList == DEFAULT_NAME.TASK_LIST.UPCOMING ||
+        taskList == DEFAULT_NAME.TASK_LIST.OVERDUE
+      )
+        return;
+
       const resolvedTaskList = !v.taskListId ? DEFAULT_NAME.TASK_LIST.INBOX : v.taskListId;
       router.push(`${APP_SUBNAMES.STRIDE}?${URL_PARAM_NAME.APP.TASK_LIST}=${resolvedTaskList}`);
     }
@@ -269,6 +310,10 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                         {
                           value: dayjs().add(1, 'month').format('YYYY-MM-DD'),
                           label: 'Next month',
+                        },
+                        {
+                          value: '',
+                          label: 'Clear',
                         },
                       ]
                 }
