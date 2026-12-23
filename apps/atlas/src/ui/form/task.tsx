@@ -168,7 +168,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
       if (form.isTouched()) form.resetTouched();
       if (form.isDirty()) form.resetDirty();
     }
-  }, [initialValues]);
+  }, [initialValues?.id, taskList]);
 
   useEffect(() => {
     if (loading) return;
