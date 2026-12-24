@@ -49,9 +49,11 @@ export default function NavbarMain() {
         </div>
 
         <Group justify="end" gap={5}>
-          <IndicatorNetworkStatus />
-          <ButtonFullscreen />
-          <IndicatorTheme />
+          <Group gap={0}>
+            <IndicatorNetworkStatus />
+            <ButtonFullscreen />
+            <IndicatorTheme />
+          </Group>
 
           <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="xs" />
 

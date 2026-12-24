@@ -92,7 +92,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </AppShellHeader>
 
         <AppShellNavbar
-          bg={{ md: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))' }}
+          // bg={{ md: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))' }}
+          style={{ borderRight: '1px solid var(--mantine-color-default-border)' }}
         >
           <NavbarMain />
         </AppShellNavbar>
@@ -105,7 +106,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
         {isDesktop && (
           <AppShellAside
-            bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+            // bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+            style={{ borderLeft: '1px solid var(--mantine-color-default-border)' }}
           >
             <AsideMain />
           </AppShellAside>

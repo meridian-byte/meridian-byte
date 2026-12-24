@@ -1,0 +1,5 @@
+.option {
+  @media (min-width: $mantine-breakpoint-md) {
+    padding: 5px 10px !important;
+  }
+}

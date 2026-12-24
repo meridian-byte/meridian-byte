@@ -196,7 +196,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
         <MenuTarget>
           <span>
             <ActionIcon
-              size={ICON_WRAPPER_SIZE}
+              size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
               color="gray"
               variant="subtle"
               c={
@@ -205,7 +205,10 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                   : `${getPriorityDetails(form.values.priority as Priority).color}.6`
               }
             >
-              <IconFlagFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+              <IconFlagFilled
+                size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                stroke={ICON_STROKE_WIDTH}
+              />
             </ActionIcon>
           </span>
         </MenuTarget>
@@ -254,7 +257,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             position: 'sticky',
             top: 0,
             zIndex: 1,
-            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+            // backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
           }}
         >
           <Group justify="space-between" wrap="nowrap">
@@ -280,7 +283,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 />
               </Tooltip>
 
-              <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} ml={'xs'} />
+              <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} ml={'xs'} mr={5} />
 
               <DateInput
                 // size="xs"
@@ -288,14 +291,19 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 placeholder="Due Date"
                 leftSection={
                   <Box c={!taskProps.dateColor ? undefined : `${taskProps.dateColor}.6`}>
-                    <IconCalendarFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                    <IconCalendarFilled
+                      size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                      stroke={ICON_STROKE_WIDTH}
+                    />
                   </Box>
                 }
-                variant="unstyled"
+                // variant="unstyled"
                 styles={{
                   input: {
                     backgroundColor: 'transparent',
-                    fontSize: 'var(--mantine-font-size-sm)',
+                    fontSize: isDesktop
+                      ? 'var(--mantine-font-size-sm)'
+                      : 'var(--mantine-font-size-md)',
                     color: !taskProps.dateColor
                       ? undefined
                       : `var(--mantine-color-${taskProps.dateColor}-6)`,
@@ -346,7 +354,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             />
           </div>
 
-          <Group justify="space-between" mt={5}>
+          <Group justify="space-between" mt={5} wrap="nowrap">
             <Group>
               <Select
                 size="xs"
@@ -354,18 +362,29 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 placeholder="Task List"
                 leftSection={
                   <Box c={'var(--mantine-color-text)'}>
-                    <IconCategoryFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                    <IconCategoryFilled
+                      size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                      stroke={ICON_STROKE_WIDTH}
+                    />
                   </Box>
                 }
                 rightSection={null}
                 variant="unstyled"
                 styles={{
+                  section: {
+                    width: (isDesktop ? ICON_SIZE : ICON_SIZE * 1.25) + 10,
+                  },
                   input: {
                     // backgroundColor: 'transparent',
-                    fontSize: 'var(--mantine-font-size-sm)',
+                    paddingLeft: (isDesktop ? ICON_SIZE : ICON_SIZE * 1.25) + 10,
+                    paddingTop: isDesktop ? 0 : 18,
+                    paddingBottom: isDesktop ? 0 : 18,
+                    fontSize: isDesktop
+                      ? 'var(--mantine-font-size-sm)'
+                      : 'var(--mantine-font-size-md)',
                   },
                 }}
-                // w={200}
+                w={220}
                 limit={20}
                 // comboboxProps={{ withinPortal: false }}
                 searchable
@@ -390,7 +409,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
               />
             </Group>
 
-            <Group justify="end" gap={0}>
+            <Group justify="end" gap={0} wrap="nowrap">
               <Tooltip label={'Text toolbar'}>
                 <ActionIcon
                   size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
@@ -429,7 +448,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 color: 'var(--mantine-color-dark-2)',
               },
             }}
-            minRows={10}
+            minRows={isDesktop ? 15 : 8}
             autosize
             key={form.key('description')}
             {...form.getInputProps('description')}

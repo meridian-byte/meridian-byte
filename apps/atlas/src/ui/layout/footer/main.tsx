@@ -33,7 +33,7 @@ export default function FooterMain() {
         md: SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 1,
       }}
       justify={isDesktop ? 'start' : 'space-between'}
-      gap={isDesktop ? 0 : undefined}
+      gap={isDesktop ? 5 : undefined}
       px={{ base: 'xs', md: 0 }}
       wrap="nowrap"
     >
@@ -56,7 +56,7 @@ export default function FooterMain() {
         </ActionIcon>
       </Tooltip>
 
-      <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="md" mx={5} />
+      <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="md" />
 
       {appLinks.map((li) => {
         const active = pathname.includes(li.link);

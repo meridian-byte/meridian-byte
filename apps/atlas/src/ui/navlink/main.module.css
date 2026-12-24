@@ -1,7 +1,11 @@
 .root {
-  padding: 5px 10px !important;
   /* background-color: transparent; */
   transition: 0.2s all color;
+  padding: 10px 10px;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    padding: 5px 10px !important;
+  }
 
   &[data-active] {
     .label {

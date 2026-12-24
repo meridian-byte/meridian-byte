@@ -22,8 +22,14 @@ import {
   Tooltip,
 } from '@mantine/core';
 import classes from './theme.module.css';
+import classesMenu from './styles/menu.module.css';
+import classesSelect from './styles/select.module.css';
 import { DateInput } from '@mantine/dates';
 import { ICON_WRAPPER_SIZE } from '@repo/constants';
+
+const breakpoints = {
+  sm: '48em', // or your custom value, e.g. '40em'
+};
 
 export const mantineTheme: MantineThemeOverride = {
   colors: {
@@ -60,6 +66,7 @@ export const mantineTheme: MantineThemeOverride = {
     }),
 
     Select: Select.extend({
+      classNames: classesSelect,
       defaultProps: {
         variant: 'filled',
         checkIconPosition: 'right',
@@ -67,18 +74,19 @@ export const mantineTheme: MantineThemeOverride = {
       },
       styles: {
         input: {
-          backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))',
+          backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
           fontWeight: 500,
         },
         dropdown: {
-          backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))',
-          borderColor: 'transparent',
+          backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
           padding: 'xs',
+          border: '1px solid var(--mantine-color-default-border)',
         },
         option: {
-          padding: '5px 10px',
+          padding: '10px 10px',
           fontWeight: 500,
           fontSize: 'var(--mantine-font-size-sm)',
+          borderRadius: 'var(--mantine-radius-default)',
         },
       },
     }),
@@ -110,9 +118,19 @@ export const mantineTheme: MantineThemeOverride = {
     DateInput: DateInput.extend({
       defaultProps: {
         variant: 'filled',
+        popoverProps: {
+          styles: {
+            dropdown: {
+              padding: 5,
+              backgroundColor:
+                'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+              border: '1px solid var(--mantine-color-default-border)',
+            },
+          },
+        },
         styles: {
           input: {
-            backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))',
+            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
             fontWeight: 500,
           },
         },
@@ -172,6 +190,7 @@ export const mantineTheme: MantineThemeOverride = {
     }),
 
     Menu: Menu.extend({
+      classNames: classesMenu,
       defaultProps: {
         transitionProps: {
           enterDelay: 0,
@@ -185,14 +204,15 @@ export const mantineTheme: MantineThemeOverride = {
       styles: {
         dropdown: {
           overflow: 'hidden',
-          padding: 5,
-          backgroundColor: 'light-dark(var(--mantine-color-body), var(--mantine-color-dark-8))',
-          borderColor: 'transparent',
+          padding: 'xs',
+          backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+          border: '1px solid var(--mantine-color-default-border)',
         },
         item: {
-          padding: '5px 10px',
+          padding: '10px 10px',
           overflow: 'hidden',
-          borderRadius: 'var(--mantine-radius-md)',
+          fontWeight: 500,
+          borderRadius: 'var(--mantine-radius-default)',
         },
         itemLabel: { fontSize: 'var(--mantine-font-size-sm)', fontWeight: 500 },
         divider: {
@@ -233,13 +253,17 @@ export const mantineTheme: MantineThemeOverride = {
 
     Divider: Divider.extend({
       defaultProps: {
+        size: 1,
         color: 'var(--mantine-color-default-border)',
       },
     }),
 
     MenuDivider: MenuDivider.extend({
       defaultProps: {
-        style: { border: '.5px solid var(--mantine-color-default-border)' },
+        style: {
+          borderWidth: 0,
+          borderTop: '1px solid var(--mantine-color-default-border)',
+        },
       },
     }),
 
@@ -251,7 +275,7 @@ export const mantineTheme: MantineThemeOverride = {
       styles: {
         scrollbar: { zIndex: 10 },
         thumb: {
-          backgroundColor: 'light-dark(var(--mantine-color-dark-1), var(--mantine-color-dark-5))',
+          backgroundColor: 'light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-6))',
           cursor: 'pointer',
         },
       },
@@ -284,11 +308,11 @@ export const mantineTheme: MantineThemeOverride = {
           duration: 100,
         },
         overlayProps: { backgroundOpacity: 0.2, blur: 4 },
-        styles: {
-          content: {
-            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
-          },
-        },
+        // styles: {
+        //   content: {
+        //     backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+        //   },
+        // },
       },
     }),
 

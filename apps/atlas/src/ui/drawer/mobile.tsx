@@ -43,10 +43,11 @@ export default function Mobile() {
           transition: 'slide-up',
         }}
         styles={{
+          content: { borderRadius: 'var(--mantine-radius-lg)' },
           body: { paddingTop: 0 },
-          content: {
-            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
-          },
+          // content: {
+          //   backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+          // },
         }}
       >
         <PartialAside />
