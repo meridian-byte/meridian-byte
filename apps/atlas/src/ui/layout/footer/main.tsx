@@ -6,9 +6,9 @@ import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants
 import {
   IconCalendarFilled,
   IconCircleCheckFilled,
-  IconDots,
-  IconFileFilled,
+  IconCoinFilled,
   IconHomeFilled,
+  IconNotesFilled,
 } from '@tabler/icons-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useBreakpointFlags } from '@repo/hooks';
@@ -33,12 +33,14 @@ export default function FooterMain() {
         md: SHELL_VALUES.FOOTER.HEIGHT.DESKTOP - 1,
       }}
       justify={isDesktop ? 'start' : 'space-between'}
-      gap={isDesktop ? 5 : undefined}
+      gap={isDesktop ? 0 : undefined}
+      px={{ base: 'xs', md: 0 }}
+      wrap="nowrap"
     >
       <Tooltip label={'Home'}>
         <ActionIcon
           size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-          variant={'transparent'}
+          variant={isDesktop ? 'subtle' : 'transparent'}
           color={'gray'}
           c={pathname == '/' ? 'pri' : undefined}
           onClick={() => {
@@ -54,7 +56,7 @@ export default function FooterMain() {
         </ActionIcon>
       </Tooltip>
 
-      <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="xs" />
+      <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} visibleFrom="md" mx={5} />
 
       {appLinks.map((li) => {
         const active = pathname.includes(li.link);
@@ -63,7 +65,7 @@ export default function FooterMain() {
           <Tooltip key={li.link} label={li.label}>
             <ActionIcon
               size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-              variant={'transparent'}
+              variant={isDesktop ? 'subtle' : 'transparent'}
               color={'gray'}
               c={active ? 'pri' : undefined}
               onClick={() => {
@@ -78,15 +80,15 @@ export default function FooterMain() {
         );
       })}
 
-      <Tooltip label={'More'}>
+      {/* <Tooltip label={'More'}>
         <ActionIcon
           size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.5}
-          variant={'transparent'}
+          variant={isDesktop ? 'subtle' : 'transparent'}
           color={'gray'}
         >
           <IconDots size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.5} stroke={ICON_STROKE_WIDTH} />
         </ActionIcon>
-      </Tooltip>
+      </Tooltip> */}
     </Group>
   );
 }
@@ -100,11 +102,16 @@ const appLinks = [
   {
     link: `/${APP_SUBNAMES.JOT}`,
     label: capitalizeWords(APP_SUBNAMES.JOT),
-    icon: IconFileFilled,
+    icon: IconNotesFilled,
   },
   {
     link: `/${APP_SUBNAMES.PAVE}`,
     label: capitalizeWords(APP_SUBNAMES.PAVE),
     icon: IconCalendarFilled,
+  },
+  {
+    link: `/${APP_SUBNAMES.TALLY}`,
+    label: capitalizeWords(APP_SUBNAMES.TALLY),
+    icon: IconCoinFilled,
   },
 ];

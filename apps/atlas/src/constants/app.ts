@@ -13,6 +13,7 @@ export const APP_SUBNAMES = {
   STRIDE: 'stride',
   JOT: 'jot',
   PAVE: 'pave',
+  TALLY: 'tally',
 };
 
 export const URL_PARAM_NAME = {
