@@ -2,8 +2,15 @@
 
 import React from 'react';
 import { TaskGet } from '@atlas/types/models/task';
-import { Box, Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
-import { IconArticle, IconBell, IconCheck, IconPlus, IconRepeat } from '@tabler/icons-react';
+import { Card, Checkbox, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import {
+  IconArticle,
+  IconBell,
+  IconCategory,
+  IconCheck,
+  IconPlus,
+  IconRepeat,
+} from '@tabler/icons-react';
 import classes from './task.module.css';
 import { useCrudTasks } from '@atlas/hooks/crud/tasks';
 import { useAppshellActions, useBreakpointFlags } from '@repo/hooks';
@@ -18,10 +25,12 @@ import {
 import { Priority } from '@repo/types';
 import MenuContextTask from '../menu/context/task';
 import { ICON_SIZE } from '@repo/constants';
+import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 
 export default function Task({ item }: { item?: Partial<TaskGet> }) {
   const { ready, isDesktop } = useBreakpointFlags();
   const { loading, error, editTask, isEditingTask, deleteTask, isDeletingTask } = useCrudTasks();
+  const { data: dataTaskLists } = useCrudTaskLists();
   const { aside, asideOpen } = useAppshellActions();
   const taskId = extractUuidFromParam(aside || '');
 
@@ -146,9 +155,23 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
               miw={'fit-content'}
               gap={'xs'}
             >
-              <Box display={!!item?.description?.trim().length ? undefined : 'none'}>
-                <IconArticle size={ICON_SIZE / 1.2} stroke={2} />
-              </Box>
+              {item?.taskListId && (
+                <>
+                  <Tooltip
+                    label={
+                      dataTaskLists.find((li) => li.id == item.taskListId)?.title || 'Task List'
+                    }
+                  >
+                    <IconCategory size={ICON_SIZE / 1.2} stroke={2} />
+                  </Tooltip>
+                </>
+              )}
+
+              {!!item?.description?.trim().length && (
+                <>
+                  <IconArticle size={ICON_SIZE / 1.2} stroke={2} />
+                </>
+              )}
 
               {/* <Box>
                 <IconBell size={ICON_SIZE / 1.2} stroke={2} />
