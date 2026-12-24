@@ -75,6 +75,11 @@ export const mantineTheme: MantineThemeOverride = {
           borderColor: 'transparent',
           padding: 'xs',
         },
+        option: {
+          padding: '5px 10px',
+          fontWeight: 500,
+          fontSize: 'var(--mantine-font-size-sm)',
+        },
       },
     }),
 

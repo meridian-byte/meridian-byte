@@ -190,7 +190,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
     };
 
     return (
-      <Menu shadow="md" width={200}>
+      <Menu shadow="md" width={200} withinPortal={false}>
         <MenuTarget>
           <span>
             <ActionIcon
@@ -281,7 +281,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
               <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} />
 
               <DateInput
-                size="xs"
+                // size="xs"
                 aria-label="Due Date"
                 placeholder="Due Date"
                 leftSection={
