@@ -1,15 +1,10 @@
-import { getOSTheme, linkify } from '@repo/utils';
-import { DEFAULT_COLOR_SCHEME } from '@atlas/constants/theme';
+import { linkify } from '@repo/utils';
 import { APP_DESC, APP_NAME } from '@atlas/constants/app';
 import { AUTH_ROUTE } from '@repo/constants';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const resolvedColorScheme = getOSTheme(DEFAULT_COLOR_SCHEME, DEFAULT_COLOR_SCHEME, {
-    inServer: true,
-  });
-
   const manifest = {
     id: linkify(APP_NAME),
     name: APP_NAME,
@@ -21,9 +16,9 @@ export async function GET() {
     start_url: AUTH_ROUTE.REDIRECT,
     display: 'standalone',
     display_override: ['window-controls-overlay', 'standalone'],
-    theme_color: resolvedColorScheme,
+    theme_color: '#000000',
     // theme_color: '#b08e67',
-    background_color: resolvedColorScheme,
+    background_color: '#000000',
     // background_color: '#b08e67',
     orientation: 'portrait-primary',
     categories: ['productivity'],
