@@ -137,7 +137,7 @@ export default function Task({ item }: { item?: Partial<TaskGet> }) {
             wrap="nowrap"
             flex={1}
             miw={0}
-            py={5}
+            py={{ base: 'xs', md: 5 }}
             style={{ cursor: 'pointer' }}
             onClick={handleOpenTask}
           >

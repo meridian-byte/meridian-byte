@@ -124,7 +124,7 @@ function PartialTaskList({ tasks }: { tasks: Partial<TaskGet>[] }) {
 
   return (
     <LayoutSection containerized={false}>
-      <Stack gap={SECTION_SPACING}>
+      <Stack>
         <Stack>
           <PartialTaskAdd />
 

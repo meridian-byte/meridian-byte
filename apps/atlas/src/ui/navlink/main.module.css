@@ -1,24 +1,24 @@
 .root {
-  padding: 5px 10px;
+  padding: 5px 10px !important;
   /* background-color: transparent; */
   transition: 0.2s all color;
 
   &[data-active] {
     .label {
-      color: var(--mantine-color-white);
+      color: var(--mantine-color-white) !important;
     }
   }
 }
 
 .root:hover {
-  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8)) !important;
 
   &[data-active] {
-    background-color: light-dark(var(--mantine-color-pri-5), var(--mantine-color-pri-7));
+    background-color: light-dark(var(--mantine-color-pri-5), var(--mantine-color-pri-7)) !important;
   }
 }
 
 .label {
-  color: var(--mantine-color-text);
-  font-weight: 500;
+  color: var(--mantine-color-text) !important;
+  font-weight: 500 !important;
 }

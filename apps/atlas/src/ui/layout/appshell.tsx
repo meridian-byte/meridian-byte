@@ -91,7 +91,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <HeaderMain />
         </AppShellHeader>
 
-        <AppShellNavbar bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}>
+        <AppShellNavbar
+          bg={{ md: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))' }}
+        >
           <NavbarMain />
         </AppShellNavbar>
 

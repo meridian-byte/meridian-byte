@@ -52,7 +52,10 @@ function PartialNavbarStride() {
     <div>
       <Stack
         gap={'xs'}
-        bg={'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))'}
+        bg={{
+          base: 'var(--mantine-color-body)',
+          md: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+        }}
         style={{ position: 'sticky', top: 0, zIndex: 1 }}
         pt={'xs'}
       >

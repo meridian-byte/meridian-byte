@@ -69,29 +69,31 @@ export default function HeaderMain() {
           md: SHELL_VALUES.HEADER.HEIGHT.DESKTOP - 1,
         }}
       >
-        <Group gap={'xs'}>
+        <Group gap={'xs'} wrap="nowrap">
           <ButtonAppshellNavbar options={{ hideWhenOpen: true }} />
 
-          <Group gap={'xs'} display={resolvedValues.title ? undefined : 'none'}>
-            <ThemeIcon
-              color="gray"
-              variant={'subtle'}
-              size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
-              display={!navbar ? 'none' : undefined}
-            >
-              <resolvedValues.icon
-                size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
-                stroke={ICON_STROKE_WIDTH}
-              />
-            </ThemeIcon>
+          <Group gap={'xs'} display={resolvedValues.title ? undefined : 'none'} wrap="nowrap">
+            {isDesktop && (
+              <ThemeIcon
+                color="gray"
+                variant={'subtle'}
+                size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+                display={!navbar ? 'none' : undefined}
+              >
+                <resolvedValues.icon
+                  size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25}
+                  stroke={ICON_STROKE_WIDTH}
+                />
+              </ThemeIcon>
+            )}
 
-            <Title order={1} fz={'lg'} ta={'center'} mt={2}>
+            <Title order={1} fz={{ base: 'md', md: 'lg' }} mt={2} lineClamp={1}>
               {resolvedValues.title}
             </Title>
           </Group>
         </Group>
 
-        <Group justify="end" gap={5}>
+        <Group justify="end" gap={5} wrap="nowrap">
           <ButtonAppshellAside options={{ hideWhenOpen: true }} />
 
           <PartialHeader />
