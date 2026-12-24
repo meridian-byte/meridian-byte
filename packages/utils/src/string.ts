@@ -147,8 +147,8 @@ const PRIORITY_MAP: Record<Priority, PriorityDetails> = {
   },
   ['NONE']: {
     label: 'No Priority',
-    color: 'x',
-    colorStyle: 'var(--mantine-color-x-6)',
+    color: 'gray',
+    colorStyle: 'light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2))',
   },
 };
 

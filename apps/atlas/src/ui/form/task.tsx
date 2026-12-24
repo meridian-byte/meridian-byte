@@ -24,8 +24,10 @@ import { useCrudTaskLists } from '@atlas/hooks/crud/task-lists';
 import {
   IconCalendarFilled,
   IconCategoryFilled,
+  IconDots,
   IconFlagFilled,
   IconLabelImportantFilled,
+  IconTextColor,
 } from '@tabler/icons-react';
 import { ICON_SIZE, ICON_STROKE_WIDTH, ICON_WRAPPER_SIZE } from '@repo/constants';
 import { useAppshellActions, useBreakpointFlags, useUrlParams } from '@repo/hooks';
@@ -256,7 +258,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
           }}
         >
           <Group justify="space-between" wrap="nowrap">
-            <Group gap={'xs'} wrap="nowrap">
+            <Group gap={0} wrap="nowrap">
               <Tooltip label={`Mark ${form.values.complete ? 'in' : ''}complete`}>
                 <Checkbox
                   size={!isDesktop ? 'sm' : 'xs'}
@@ -278,7 +280,7 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
                 />
               </Tooltip>
 
-              <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} />
+              <Divider orientation="vertical" h={ICON_SIZE} my={'auto'} ml={'xs'} />
 
               <DateInput
                 // size="xs"
@@ -325,46 +327,114 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             <MenuPriority />
           </Group>
 
+          <div>
+            <TextInput
+              required
+              aria-label="Title"
+              placeholder="What would you like to do?"
+              variant={'unstyled'}
+              styles={{
+                input: {
+                  borderWidth: 0,
+                  backgroundColor: 'transparent',
+                  fontWeight: 'bold',
+                  fontSize: 'var(--mantine-font-size-lg)',
+                },
+              }}
+              key={form.key('title')}
+              {...form.getInputProps('title')}
+            />
+          </div>
+
+          <Group justify="space-between" mt={5}>
+            <Group>
+              <Select
+                size="xs"
+                aria-label="Task List"
+                placeholder="Task List"
+                leftSection={
+                  <Box c={'var(--mantine-color-text)'}>
+                    <IconCategoryFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />
+                  </Box>
+                }
+                rightSection={null}
+                variant="unstyled"
+                styles={{
+                  input: {
+                    // backgroundColor: 'transparent',
+                    fontSize: 'var(--mantine-font-size-sm)',
+                  },
+                }}
+                // w={200}
+                limit={20}
+                // comboboxProps={{ withinPortal: false }}
+                searchable
+                nothingFoundMessage={
+                  <Box py={'xl'}>
+                    <span>No task list found.</span>
+                  </Box>
+                }
+                // clearable
+                // clearSectionMode="clear"
+                data={[
+                  {
+                    label: capitalizeWords(DEFAULT_NAME.TASK_LIST.INBOX),
+                    value: DEFAULT_NAME.TASK_LIST.INBOX,
+                  },
+                  ...data.map((di) => {
+                    return { label: di.title, value: di.id };
+                  }),
+                ]}
+                key={form.key('taskListId')}
+                {...form.getInputProps('taskListId')}
+              />
+            </Group>
+
+            <Group justify="end" gap={0}>
+              <Tooltip label={'Text toolbar'}>
+                <ActionIcon
+                  size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+                  color="gray"
+                  variant="subtle"
+                >
+                  <IconTextColor size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25} stroke={2} />
+                </ActionIcon>
+              </Tooltip>
+
+              <Tooltip label={'More'}>
+                <ActionIcon
+                  size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
+                  color="gray"
+                  variant="subtle"
+                >
+                  <IconDots size={isDesktop ? ICON_SIZE : ICON_SIZE * 1.25} stroke={2} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          </Group>
+
           <Divider mt={'xs'} />
         </Box>
 
-        <Stack gap={0}>
-          <TextInput
-            required
-            aria-label="Title"
-            placeholder="Title"
-            variant={'unstyled'}
-            styles={{
-              input: {
-                borderWidth: 0,
-                backgroundColor: 'transparent',
-                fontWeight: 'bold',
-                fontSize: 'var(--mantine-font-size-lg)',
-              },
-            }}
-            key={form.key('title')}
-            {...form.getInputProps('title')}
-          />
-
+        <div>
           <Textarea
             aria-label="Description"
-            placeholder="Description"
+            placeholder="Write something about this task"
             variant={'unstyled'}
             styles={{
               input: {
                 borderWidth: 0,
                 backgroundColor: 'transparent',
-                fontWeight: 500,
                 fontSize: 'var(--mantine-font-size-sm)',
                 color: 'var(--mantine-color-dark-2)',
               },
             }}
-            minRows={!isDesktop ? 1 : 5}
+            minRows={10}
             autosize
             key={form.key('description')}
             {...form.getInputProps('description')}
           />
-        </Stack>
+        </div>
 
         {!form.values?.id && (
           <>
@@ -377,46 +447,6 @@ export default function Task({ initialValues }: { initialValues?: Partial<TaskGe
             </Group>
           </>
         )}
-
-        <Group justify="space-between">
-          <Group>
-            <Select
-              size="xs"
-              aria-label="Task List"
-              placeholder="Task List"
-              leftSection={<IconCategoryFilled size={ICON_SIZE} stroke={ICON_STROKE_WIDTH} />}
-              rightSection={null}
-              variant="unstyled"
-              styles={{
-                input: { backgroundColor: 'transparent', fontSize: 'var(--mantine-font-size-sm)' },
-              }}
-              // w={200}
-              limit={10}
-              // comboboxProps={{ withinPortal: false }}
-              searchable
-              nothingFoundMessage={
-                <Box py={'xl'}>
-                  <span>No task list found.</span>
-                </Box>
-              }
-              // clearable
-              // clearSectionMode="clear"
-              data={[
-                {
-                  label: capitalizeWords(DEFAULT_NAME.TASK_LIST.INBOX),
-                  value: DEFAULT_NAME.TASK_LIST.INBOX,
-                },
-                ...data.map((di) => {
-                  return { label: di.title, value: di.id };
-                }),
-              ]}
-              key={form.key('taskListId')}
-              {...form.getInputProps('taskListId')}
-            />
-          </Group>
-
-          {/* <Group justify="end">task actions</Group> */}
-        </Group>
       </Stack>
     </form>
   );

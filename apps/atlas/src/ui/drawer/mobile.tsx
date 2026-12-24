@@ -42,6 +42,12 @@ export default function Mobile() {
           duration: 100,
           transition: 'slide-up',
         }}
+        styles={{
+          body: { paddingTop: 0 },
+          content: {
+            backgroundColor: 'light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9))',
+          },
+        }}
       >
         <PartialAside />
       </Drawer>
