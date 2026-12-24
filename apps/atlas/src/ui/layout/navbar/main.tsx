@@ -85,7 +85,7 @@ export default function NavbarMain() {
             <Tooltip label={'Global search'}>
               <ActionIcon
                 size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
-                variant={'light'}
+                variant={'subtle'}
                 color={'gray'}
               >
                 <IconSearch
@@ -98,7 +98,7 @@ export default function NavbarMain() {
             <Tooltip label={'Add item'}>
               <ActionIcon
                 size={isDesktop ? ICON_WRAPPER_SIZE : ICON_WRAPPER_SIZE * 1.25}
-                variant={'light'}
+                variant={'subtle'}
                 color={'gray'}
               >
                 <IconPlus
@@ -119,6 +119,7 @@ export default function NavbarMain() {
         <Box
           // mih={'150vh'}
           p={SHELL_VALUES.PADDING}
+          pt={0}
         >
           <SectionNavbar />
         </Box>
